@@ -1,0 +1,6 @@
+import TransparentTruthForCK.PropositionalAlgebras
+import TransparentTruthForCK.ClassicalIdentity
+import TransparentTruthForCK.PointwiseRefutation
+import TransparentTruthForCK.CurrySentence
+import TransparentTruthForCK.CoefficientTheorem
+import TransparentTruthForCK.TransparentValues

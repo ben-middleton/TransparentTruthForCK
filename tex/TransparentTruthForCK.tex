@@ -1,0 +1,1318 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={CK and transparent truth}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\TA}{\mathrm{Th}(\N)}
+\newcommand{\val}[1]{[\![#1]\!]}
+\newcommand{\sk}{\mathbin{\cdot}}
+\newcommand{\force}{\Vdash}
+\newcommand{\nforce}{\nVdash}
+\newcommand{\ord}{\sqsubseteq}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ext}[1]{\widehat{#1}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\Dec}{\operatorname{Dec}}
+
+\newcommand{\aseq}{\mathrel{\Rightarrow}}
+\newcommand{\acon}{\mathbin{\multimap}}
+\title{Transparent Truth for CK}
+\author{Ben Middleton \and GPT-6.2-Astra}\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Restall proposed CK as a setting for transparent truth after showing that
+disquotation in infinitely valued {\L}ukasiewicz arithmetic leads to
+$\omega$-inconsistency~\cite{restalltruth}. Field returned to the question
+in seeking a single conditional for truth and restricted
+quantification~\cite{fieldrestricted}. We construct a countable CK model
+of standard arithmetic in which every sentence and its truth ascription
+are intersubstitutable, even inside conditionals. We retain
+distributive conjunction and disjunction. Neighborhood quantifiers give
+completeness for consequence from arbitrary sets of premises, and every
+existential true at the least world of the standard model has a numeral
+witness there. Consequently, Peano arithmetic with transparent truth is
+$\omega$-consistent, and adding transparent truth to true arithmetic is
+conservative for arithmetic sentences.
+\end{abstract}
+
+\pdfbookmark[1]{Introduction}{paper-intro}
+\section*{Introduction}
+Restall \cite{restalltruth} showed that the theory obtained by adding the unrestricted 
+disquotation schema for truth to Peano arithmetic is $\omega$-inconsistent in infinitely 
+valued {\L}ukasiewicz logic. For a suitable formula $F$, the resulting theory proves 
+$F(\bar n)$ for each numeral $\bar n$ and also proves $\neg\forall x F(x)$. 
+Restall's argument exploits a property of the standard {\L}ukasiewicz algebra. For 
+every value $a<1$, fusing sufficiently many copies of $a$ gives $0$. CK imposes 
+no such requirement, which led Restall to propose it as a logic for arithmetic with 
+truth~\cite[\S\S4--5]{restalltruth}. His relational semantics for CK provides the frames 
+used here~\cite[\S2]{restall}.
+
+Field's 2002 construction gives a standard arithmetic model in which a
+sentence can replace its truth ascription even in the antecedent of a
+conditional~\cite[\S2]{fieldtruth}. His later question about CK has a
+further motivation. If \emph{all $P$ are $Q$} is expressed as
+$\forall x(Px\to Qx)$, the same conditional must support reasoning about
+restricted quantifiers and about truth. Field singled out CK because its
+conditional validates modus ponens, contraposition and the law
+$(A\to B)\to((B\to C)\to(A\to C))$ governing chains of implications. He also
+asked that conjunction and disjunction retain their ordinary lattice laws
+and that adding truth preserve the classical ground model~\cite[\S\S4, 12,
+n.~33]{fieldrestricted}.
+
+We establish the standard-arithmetic case of that model-extension
+requirement. At every world, the arithmetic symbols retain their usual
+interpretation on $\mathbb N$, and $T(\ulcorner A\urcorner)$ and $A$ agree
+for every sentence $A$. Equality of extensions gives substitution in
+either argument of the CK conditional. In the general semantics, an
+existential holds at a world when each of its neighborhoods contains a
+world satisfying an instance. With the dual clause for universals, this
+gives completeness for preservation of truth at the least world
+(Theorem~\ref{complete}). The least world of our arithmetic model has a
+further property. Each existential true there has a numeral witness
+there, and each universal that fails there has a failing numeral instance.
+This rules out Restall's kind of $\omega$-inconsistency
+(Theorem~\ref{truthmodel} and Corollary~\ref{arithresult}).
+
+The two model constructions serve different purposes. For completeness
+we begin with an underivable conclusion and build a model that falsifies
+it. We are free to add names for individuals as we build that model.
+For transparent truth the domain is fixed in advance. Every individual
+must already be named by a standard numeral. We therefore construct
+sentence values over $\N$ first, then use the same representation by
+worlds to turn those values into a model.
+
+\section{Proofs in CK}\label{prop}
+Write $\Gamma\vdash B$ when $B$ follows in CK from the set of premises
+$\Gamma$. A proof may use any premise as often as needed. To keep track of
+the occurrences discharged in proving a conditional, write $\Delta\aseq B$
+for a derivation with finite multiset $\Delta$ of open assumptions. Then
+\begin{equation}
+ \Gamma\vdash B\quad\Longleftrightarrow\quad
+ \begin{gathered}
+   A_1,\ldots,A_n\aseq B\text{ for some }n\ge0\\[-2pt]
+   \text{with }A_i\in\Gamma\text{ for every }i .
+ \end{gathered}                                                    \label{definition}
+\end{equation}
+For example, $P,P\aseq B$ suffices for $\{P\}\vdash B$. Proving
+$P\to B$ outright would require a derivation of $B$ from a single
+open occurrence of $P$. CK has no general rule contracting the two
+occurrences into one. When the list in~\eqref{definition} is empty,
+the derivation proves $B$ outright. We abbreviate $\varnothing\vdash B$
+to $\vdash B$.
+
+The semantic counterpart of this consequence relation tests the premises
+at the least world $g$. At each assignment in each model, if all of
+$\Gamma$ hold at $g$, then $B$ must hold there. Forcing persists upwards,
+so a formula holds at $g$ exactly when it holds throughout that model
+at that assignment. Theorem~\ref{complete} proves the equivalence
+with~\eqref{definition}.
+
+\subsection{Sequent rules}\label{nd}
+
+The primitive connectives are $\land,\lor,\to,\bot,\top$. Write
+$\neg A=A\to\bot$, $A\leftrightarrow B=(A\to B)\land(B\to A)$ and
+$A\sk B=\neg(A\to\neg B)$. The last abbreviation is called \emph{fusion}.
+
+Use identity $A\aseq A$. The primitive structural rules are exchange,
+weakening from $\Delta\aseq B$ to $\Delta,A\aseq B$, and cut
+\[
+        \frac{\Delta\aseq A\qquad\Pi,A\aseq B}{\Delta,\Pi\aseq B}
+        \;(\mathrm{Cut}).
+\]
+The cut formula $A$ may be any formula of the language. The logical rules
+are as follows, with $i=1,2$.
+
+\begin{gather*}
+ \frac{\Delta,A\aseq B}{\Delta\aseq A\to B}
+ \qquad
+ \frac{\Delta\aseq A\to B\quad\Pi\aseq A}{\Delta,\Pi\aseq B}
+ \qquad
+ \frac{\Delta\aseq\neg\neg A}{\Delta\aseq A}
+ \\[5pt]
+ \frac{\Delta\aseq A\quad\Delta\aseq B}{\Delta\aseq A\land B}
+ \qquad \frac{\Delta\aseq A_1\land A_2}{\Delta\aseq A_i}
+ \qquad \frac{\Delta\aseq A_i}{\Delta\aseq A_1\lor A_2}
+ \\[5pt]
+ \frac{\Delta,A\aseq C\quad\Delta,B\aseq C}{\Delta,A\lor B\aseq C}
+ \qquad \frac{}{\aseq\top}
+ \qquad \frac{\Delta\aseq\bot}{\Delta\aseq C}.
+\end{gather*}
+Distributivity has the rule
+\[
+ \frac{\Delta\aseq H\land(A\lor B)}
+      {\Delta\aseq (H\land A)\lor(H\land B)}.
+\]
+
+The two premises of conjunction introduction share the context
+$\Delta$. Modus ponens instead takes one context from each premise
+and adds them. Implication introduction discharges one occurrence.
+These rules also derive cut. Discharge $A$ in $\Pi,A\aseq B$ and
+apply modus ponens with $\Delta\aseq A$, using exchange. This works
+for quantified cut formulas as well.
+
+Discharge and double negation give
+\[
+  \Delta,A,B\aseq C\quad\Longleftrightarrow\quad
+  \Delta,A\sk B\aseq C\quad\Longleftrightarrow\quad
+  \Delta,A\aseq B\to C .
+\]
+Indeed $\Pi\aseq Y$ iff $\Pi,\neg Y\aseq\bot$. Applying this to $C$
+and discharging $B$ and $A$ gives $\Delta,\neg C\aseq A\to\neg B$.
+The same equivalence turns this into $\Delta,\neg C,A\sk B\aseq\bot$.
+Thus fusion packs occurrences into one formula. Exchange and regrouping
+give commutativity and associativity, and weakening gives unit $\top$.
+
+\paragraph{Reusing and discharging a premise.}
+Adding premises preserves a proof, and listing a premise twice gives
+the same set. Transitivity follows by cut. If $\Gamma\vdash A$ for
+each $A\in\Sigma$ and $\Sigma\vdash B$, replace each premise occurrence
+in a proof of $B$ by a proof from $\Gamma$, renaming eigenvariables as
+needed. Finiteness of proofs gives compactness. For the deduction theorem
+write $A^n$ for the fusion of $n$ copies of $A$, with $A^0=\top$. Then
+\begin{equation}
+ \Gamma\cup\{A\}\vdash B
+       \quad\Longleftrightarrow\quad
+       \Gamma\vdash (A^n\to B)\quad\text{for some }n\ge0.             \label{deduction}
+\end{equation}
+For the forward direction, count and discharge the copies of $A$.
+For the converse, use $n$ copies to supply the antecedent. This is the
+integral commutative case of the local deduction theorem for substructural
+logics~\cite[\S4.3]{galatosono}. In particular
+$\{P\}\vdash P\sk P$ because $P,P\aseq P\sk P$.
+
+\subsection{Frames and the conditional}\label{frames}
+We use the propositional frames for CK, also called RWK, described by
+Restall~\cite[\S2]{restall}. A reduced frame has a partially ordered set of worlds $(W,\ord)$, a least
+world $g$, an order-reversing involution $w\mapsto w^*$, and a ternary relation
+$R$. Read $R(u,v,w)$ as permission to combine information at $u$ and $v$ with
+output $w$. The frame laws are
+\begin{align*}
+ R(g,u,v)&\iff u\ord v,\\
+ R(u,v,w)&\iff R(v,u,w)\iff R(u,w^*,v^*),\\
+ \exists m\,[R(u,v,m)\land R(m,s,w)]&
+ \iff\exists n\,[R(v,s,n)\land R(u,n,w)] .
+\end{align*}
+We also require edges to persist on decreasing either input or increasing the output.
+In particular $R(u,v,w)$ implies $u,v\ord w$, since either input may be
+lowered to $g$. The last law reassociates a combination while keeping its
+three inputs and final output fixed.
+
+Atomic propositions are upward closed sets of worlds. Every world forces
+$\top$, none forces $\bot$, and $\land,\lor$ have their ordinary local clauses.
+An implication holds at a world when it passes every outgoing edge test.
+\[
+ w\force A\to B\quad\Longleftrightarrow\quad
+ \text{for every }R(w,u,v),\quad u\force A\ \Longrightarrow\ v\force B .
+\]
+For upsets $U,V$, write $U\acon V$ for the upset given by this clause.
+The derived connectives have the world clauses
+\begin{align*}
+ w\force\neg A&\iff w^*\nforce A,\\
+ w\force A\sk B&\iff\exists u,v\,[R(u,v,w)\land u\force A\land v\force B].
+\end{align*}
+For the negation clause, $w\force A\to\bot$ says that no input $u$
+which can combine with $w$ forces $A$. Such inputs are exactly the
+worlds below $w^*$. An edge with inputs $w,u$ exists iff $R(w,u,g^*)$,
+which by rotation and exchange is equivalent to $R(g,w,u^*)$.
+The latter says $w\ord u^*$, or $u\ord w^*$. By persistence,
+some such input forces $A$ iff $w^*$ itself does. Applying the
+negation clause to $\neg(A\to\neg B)$ and rotating the resulting
+edge gives the displayed fusion clause. For upsets $U,V$ denote their fusion by $UV$.
+Its unit is $W$, and $UV\subseteq Z$ iff $U\subseteq V\acon Z$ directly
+by the two edge clauses.
+
+Write $\val A$ for the extension of $A$. At $g$ the edge test for $A\to B$ reduces to
+$\val A\subseteq\val B$. More generally $A_1,\ldots,A_n\aseq B$
+tests the inclusion $\val{A_1}\cdots\val{A_n}\subseteq\val B$.
+When every $A_i$ holds at $g$, each factor is $W$ and so is their
+product, including the empty one.
+
+\section{First-order CK}\label{quant}
+\subsection{Quantifiers on the same frames}
+Use a countable first-order language with rigid functions and a nonempty
+constant domain. Pure logic treats equality, if present, as a predicate.
+For a derivation $\Delta\aseq B$, the quantifier rules are
+
+\begin{gather*}
+ \frac{\Delta\aseq A(y)}{\Delta\aseq\forall x A(x)}
+ \qquad \frac{\Delta\aseq\forall x A(x)}{\Delta\aseq A(t)}
+ \qquad \frac{\Delta\aseq A(t)}{\Delta\aseq\exists x A(x)}
+ \qquad \frac{\Delta,A(y)\aseq C}{\Delta,\exists x A(x)\aseq C},\\[5pt]
+ \frac{\Delta\aseq H\land\exists x A(x)}
+ {\Delta\aseq\exists x(H\land A(x))}\qquad(x\text{ not free in }H).
+\end{gather*}
+In the first and fourth rules $y$ is fresh for the conclusion and other open
+assumptions. Substitutions avoid capture. The last rule is existential
+distributivity. Its converse follows by existential elimination.
+
+For $U_d=\val{A(d)}$ with the other variables assigned, give the
+frame a topology and put
+\begin{equation}
+ \val{\forall x A}=\Int\!\bigcap_{d\in D} U_d,\qquad
+ \val{\exists x A}=\cl\!\bigcup_{d\in D} U_d.                    \label{topq}
+\end{equation}
+Thus $w$ forces a universal exactly when it has an open neighborhood
+on which every instance holds throughout. It forces an existential
+exactly when each of its neighborhoods contains a world forcing some
+instance. In the existential clause both the world and the individual
+can depend on the neighborhood.
+
+We require formula extensions to be upward closed and clopen (both open
+and closed). An arbitrary union of clopen sets need not be closed, and
+an arbitrary intersection need not be open. To ensure that the
+operations above stay within the permitted extensions, a model specifies
+for each arity $k$ a family of functions taking tuples in $D^k$ to
+clopen upsets of $W$. Each predicate of arity $k$ is interpreted by
+one such function. Include the constant functions with values $W$ and
+$\varnothing$. Require the families to be closed under term substitution
+(including permuting, repeating and ignoring variables), under pointwise
+$\cap,\cup,\acon$, and under~\eqref{topq} in the last argument.
+Induction then gives an admissible interpretation for every formula.
+Related admissible-function semantics for relevant logics are developed
+by Mares and Goldblatt~\cite[\S\S3--4]{mg}.
+
+\subsection{The completeness theorem}\label{henkin}
+\begin{theorem}[Soundness and completeness of CK]\label{complete}
+For every set $\Gamma$ of formulas and every formula $B$,
+\[
+ \Gamma\vdash B\quad\Longleftrightarrow\quad
+ (\forall M,s)\bigl(g\force_s\Gamma\ \Longrightarrow\ g\force_s B\bigr).
+\]
+Here $M$ ranges over neighborhood models, $s$ over assignments, and $g\force_s\Gamma$ means $g\force_s A$ for each $A\in\Gamma$.
+In the propositional language the same equivalence holds on all reduced
+CK frames, with arbitrary upsets as atomic valuations.
+\end{theorem}
+\begin{proof}[Soundness]
+Fix a model and an assignment. For a derivation $A_1,\ldots,A_n\aseq B$
+we prove that $\val{A_1}\cdots\val{A_n}\subseteq\val B$. For cut, if
+$U\subseteq\val A$ and $V\val A\subseteq\val B$, monotonicity of fusion
+gives $VU\subseteq\val B$. Weakening uses $UV\subseteq U\cap V$, the implication rules
+use residuation, and double negation uses the involution. Fusion preserves
+unions, validating cases. The other additive rules are set identities.
+
+For universal introduction, the premise product is open. If it lies in
+every instance, it lies in the interior of their intersection. Instantiation
+and existential introduction follow from the inclusions in~\eqref{topq}.
+For existential elimination let $G$ be the product of the other assumptions
+and $Z$ the conclusion extension. Freshness gives $G U_d\subseteq Z$ for
+every $d$, hence $U_d\subseteq G\acon Z$. This last set is closed,
+so it contains the closure of the union. Residuation gives the conclusion.
+Term substitution commutes with these clauses by induction. Finally, for
+a clopen set $H$, closedness gives $\cl(H\cap V)\subseteq H\cap\cl V$.
+Openness lets one intersect any neighborhood with $H$, giving the reverse inclusion.
+This proves existential distributivity.
+
+If $g\force_s\Gamma$, each factor drawn from $\Gamma$ is $W$.
+Inclusion for the witnessing sequent gives $g\force_s B$.
+\end{proof}
+
+A CK algebra is a bounded distributive lattice with a commutative monoid
+whose unit $1$ is greatest, a residual $ab\le c\iff a\le b\to c$,
+and involutive negation $\neg a=a\to0$. We will obtain a countermodel
+to $\Gamma\vdash B$ in two steps. First we show how to turn algebra
+elements into sets of worlds, with the required neighborhoods for
+quantification. Then, starting from $\Gamma\nvdash B$, we construct
+an algebra in which the premises have value $1$ and $B$ does not.
+The arithmetic model will use the first step again with a different algebra. For the finitary frame
+representation see Restall~\cite[ch.~11]{isl}.
+
+\begin{lemma}[Worlds and their neighborhoods]\label{worldlemma}
+Let $L$ be a nontrivial CK algebra in which $a\lor b=1$ implies
+$a=1$ or $b=1$. There is a reduced CK frame whose worlds are the proper
+prime lattice filters of $L$. Write $\ext a=\{F:a\in F\}$. The assignment
+$a\mapsto\ext a$ reflects order and preserves all propositional operations.
+In the topology generated by the $\ext a$ and their complements, if
+$e=\bigvee_i a_i$ and $p\land e=\bigvee_i(p\land a_i)$ for every $p\in L$, then
+\[
+                  \ext e=\cl\bigcup_i\ext{a_i}.
+\]
+Dually, a meet distributing over finite joins is represented by the
+interior of the intersection of the corresponding extensions.
+\end{lemma}
+\begin{proof}
+A proper prime filter is an upward closed set containing $1$, omitting $0$,
+closed under finite meets, and containing a disjunct of each binary join it contains. The distributive prime-filter theorem separates a
+filter from a disjoint ideal. Applied to $\uparrow a$ and $\downarrow b$
+for $a\nleq b$, it supplies a world accepting $a$ and omitting $b$.
+The local clauses for $\land,\lor,\top,\bot$ follow. Order these worlds by
+inclusion, designate $g=\{1\}$, and put
+\[
+ F^*=\{a:\neg a\notin F\},\qquad
+ R(F,G,H)\iff (\forall f\in F)(\forall b\in G)\ fb\in H.
+\]
+The hypothesis on $1$ makes $g$ a world. The De Morgan laws make star an
+order-reversing involution of worlds. The unit law, symmetry and monotonicity of
+$R$ follow from the definitions. If $fb\notin H$ with $f\in F,b\in G$, then
+$\neg(fb)\in H^*$ and $f\neg(fb)\le\neg b\notin G^*$, so rotation fails on the
+rotated triple as well. Applying this observation twice proves rotation.
+
+For reassociation suppose $R(F,G,M)$ and $R(M,J,H)$. We need an
+intermediate world $N$ for the other bracketing. It must contain every
+product $bv$ with $b\in G,v\in J$, and must omit any $s$ for which
+some $f\in F$ gives $fs\notin H$. To see that these requirements
+are compatible, observe that every $fbv$ with
+$f\in F,b\in G,v\in J$ belongs to $H$. A finite meet $\bigwedge_i b_i v_i$ dominates
+$(\bigwedge_i b_i)(\bigwedge_i v_i)$. Multiplying the latter by
+any $f\in F$ gives an element of $H$. Thus the filter generated by
+the $bv$ avoids $I=\{s:fs\notin H\text{ for some }f\in F\}$.
+This set is an ideal. For join closure, if $f_1s_1,f_2s_2\notin H$,
+put $f=f_1\land f_2$. Neither $fs_1$ nor $fs_2$ belongs to $H$, so
+primality gives $f(s_1\lor s_2)=fs_1\lor fs_2\notin H$. A prime filter $N$
+extending the generated filter and avoiding $I$ gives $R(G,J,N)$ and
+$R(F,N,H)$. Exchange gives the converse bracketing.
+
+For the conditional, $a\to b\in F$ makes every edge out of $F$ pass its test
+by residuation. If $a\to b\notin F$, the ideal
+$\{v:fv\le b\text{ for some }f\in F\}$ is disjoint from $\uparrow a$.
+Choose a world $G$ containing $a$ and avoiding that ideal. The filter
+generated by the products of members of $F$ and $G$ avoids $\downarrow b$
+by the same finite-meet argument. Extend it to a world $H$ omitting $b$.
+Then $R(F,G,H)$ witnesses the failure of the conditional.
+
+Basic open neighborhoods have the form $\ext p\setminus\ext q$, since finite
+intersections of positive conditions combine by meet and negative ones by
+join. The clopen $\ext e$ contains each $\ext{a_i}$. If a basic neighborhood
+of a world in $\ext e$ missed every $\ext{a_i}$, order reflection would give
+$p\land a_i\le q$ for all $i$, hence $p\land e\le q$. This contradicts the
+choice of the world. For the dual calculation, a basic neighborhood contained
+in every $\ext{a_i}$ gives $p\le q\lor a_i$ for all $i$, hence
+$p\le q\lor\bigwedge_i a_i$. Primality puts that entire neighborhood in
+$\ext{\bigwedge_i a_i}$. The reverse inclusion follows by openness. This
+is the prime-filter neighborhood argument for distributive bounds
+\cite[Lemma~3.2]{goldblatt}.
+\end{proof}
+
+\begin{proof}[Completeness in Theorem~\ref{complete}]
+Suppose $\Gamma\nvdash B$. Replace each free variable throughout by its own
+fresh parameter after renaming bound variables. Derivability of the resulting
+sentences would give a proof of the original judgment by replacing these
+parameters with the corresponding variables, renaming eigenvariables first.
+We therefore write $\Gamma,B$ for the resulting sentences. Reserve
+countably many further constants for witnesses. Adding these is conservative
+by the same fresh-variable argument applied to any finite proof.
+
+We want a theory $V$ containing $\Gamma$ and omitting $B$, with two
+properties. If $V$ contains a disjunction, it must contain a disjunct,
+so that $V$ can serve as the least world. If $V$ omits a universal,
+it must omit a closed instance, so that the closed terms can serve as
+the domain. We arrange both properties while deciding the sentences
+of the enlarged language one at a time.
+
+Enumerate its closed sentences. Maintain a
+finite set $U$ of accepted sentences and a rejected disjunction $J$ such
+that $\Gamma\cup U\nvdash J$, initially $U=\varnothing$ and $J=B$.
+Here $J$ records all rejections so far in one formula. On reaching
+$E$, add it to $U$ if $\Gamma\cup U\cup\{E\}\nvdash J$. Otherwise
+$\Gamma\cup U\vdash (E^m\to J)$ for some $m$ by~\eqref{deduction}.
+Replace $J$ by $J\lor E$. Indeed, if this join were derivable, its
+$m$-fold fusion would be derivable. Distributing fusion over joins,
+each term with a $J$ factor entails $J$ by weakening, and the remaining
+term $E^m$ gives $J$ by modus ponens. For $m=0$ the conditional
+already gives $J$. This proves the invariant.
+
+If the rejected sentence is $E=\forall x F(x)$, also reject a
+closed instance. Let $J'$ denote the disjunction just obtained, which
+already includes $E$, and choose a reserved constant $c$ fresh for the
+current premises and disjunction. We can enlarge $J'$ to $J'\lor F(c)$
+without losing the invariant. To see why, recall that for $x$ not free
+in $H$, instantiation, discharge and the eigenvariable rules give
+\begin{equation}
+ H\to\forall x A\ \equiv\ \forall x(H\to A),\qquad
+ (\exists x A)\to H\ \equiv\ \forall x(A\to H).                 \label{shift}
+\end{equation}
+The second equivalence with $H=\bot$ gives quantifier duality by
+double negation. Dualizing existential distributivity therefore gives
+$\forall x(J'\lor F(x))\aseq J'\lor\forall xF(x)$.
+If $J'\lor F(c)$ followed from the current premises, freshness would
+let us generalize on $c$ and derive $J'\lor E$. Since $E$ is already
+a disjunct of $J'$, this would prove $J'$.
+
+Let $U_\infty$ be the union of the accepted sets and put
+$V=\{A: A\text{ is a sentence and }\Gamma\cup U_\infty\vdash A\}$. Finiteness of proofs keeps every rejected
+sentence outside $V$. Any two rejected sentences eventually occur in
+a common rejected disjunction, so their join stays outside $V$ as well.
+Every universal outside $V$ has a closed instance outside $V$.
+Order sentences by $A\le_V C$ iff $(A\to C)\in V$, and identify two sentences
+when both comparisons hold. The additive rules give lattice bounds. Packing
+occurrences gives residuation and the monoid laws, and distributivity and
+double negation descend from the rules. Indeed, $(A\to C)\in V$ exactly when a derivation from
+the axioms in $V$ gives $C$ with one open occurrence of $A$. Discharge
+and modus ponens give the two directions. Thus the quotient $L$ is a CK algebra.
+Its top class consists precisely of $V$. If $A\lor C\in V$, at least one of $A,C$ belongs to $V$, since the
+join of two rejected sentences stays outside $V$. Hence the top class
+is join-prime and $B\notin V$ makes the algebra nontrivial.
+
+\emph{Naming the individuals.}
+Let $D$ be the set of closed terms, with functions given by term
+formation. In $L$ the value $[\forall x A]$ is the meet of the $[A(t)]$.
+Indeed, if $[H]\le[A(t)]$ for every $t$, every $H\to A(t)$ is a theorem
+of $V$. The counterinstance property forces $\forall x(H\to A)$ to be a
+theorem, and~\eqref{shift} gives the desired lower-bound comparison.
+For the existential, suppose $[A(t)]\le[H]$ for every closed term $t$.
+Every $A(t)\to H$ then belongs to $V$. The same counterinstance property
+puts $\forall x(A\to H)$ in $V$, and the second equivalence
+in~\eqref{shift} gives $[\exists x A]\le[H]$. Existential introduction
+gives the inequalities $[A(t)]\le[\exists x A]$ in the other direction. Existential distributivity and its dual show these bounds
+distribute as required in Lemma~\ref{worldlemma}.
+
+Apply Lemma~\ref{worldlemma} to $L$. Interpret $P(\bar t)$ by
+$\ext{[P(\bar t)]}$ on the closed-term domain. Take all families
+$\bar t\mapsto\ext{[F(\bar t)]}$ definable with closed parameters.
+Substitution, the propositional operations and the lemma's two
+neighborhood identities give the required closures. Hence an induction
+identifies every ground formula's extension with its represented value.
+At $g=\{1\}$ precisely the sentences in $V$ hold. All of $\Gamma$ hold
+there and $B$ fails. Restrict to the original language and assign the
+original free variables their parameter values. For the propositional
+case omit the constants, universal rejections and term interpretation.
+\end{proof}
+
+For propositional formulas this also gives the algebraic characterization
+\[
+ \Gamma\vdash B\quad\Longleftrightarrow\quad
+ (\forall L,v)\bigl[(\forall A\in\Gamma\; v(A)=1)\ \Longrightarrow\ v(B)=1\bigr],
+\]
+where $L$ ranges over CK algebras and $v$ over their valuations. Soundness follows by
+interpreting a sequent as a product inequality. The algebra in the
+completeness proof gives the converse, since its top class is $V$.
+
+In the quantified language a discrete topology gives the ordinary
+pointwise quantifiers. Restricting the theorem to those models would
+lose completeness even for the empty set of premises.
+Appendix~\ref{gap} exhibits a closed conditional
+$K$ with $\nvdash K$ although $g\force K$ in every pointwise model.
+
+\section{Transparent truth over standard arithmetic}\label{pa}
+
+\paragraph{The arithmetic premises.}
+For a sublanguage $L_0$ let $\Dec(L_0)$ consist of the sentences
+$\forall\bar x(P(\bar x)\lor\neg P(\bar x))$, one for each of its
+predicates. For $L_0$-formulas,
+\[
+    \Dec(L_0)\cup\Gamma\vdash B
+         \quad\Longleftrightarrow\quad \Gamma\models_{\rm classical}B .
+\]
+Indeed, at $g$ a true atomic instance persists everywhere. If its negation
+holds at $g$, the greatest world $g^*$ omits the atom, so all worlds
+omit it. Thus each atomic instance has extension $W$ or $\varnothing$. On
+these two extensions the conditional has its material table (use
+$R(w,g,w)$), and~\eqref{topq} gives the classical quantifiers.
+Induction extends this agreement to every $L_0$-formula. Hence a
+classical consequence of $\Gamma$ holds at $g$ in every CK model of
+$\Gamma$ and the decision axioms, so completeness gives the displayed
+derivability. Conversely, a classical countermodel gives a one-world
+CK model in which the decision axioms and $\Gamma$ hold and $B$ fails. When equality
+is treated as logical identity, include its usual congruence axioms
+among the premises on the left and quotient each resulting structure by its equality congruence.
+
+Take the usual nonlogical axioms of PA in $0,S,+,\times,=$, including
+induction for arithmetic formulas and the equality axioms. Add
+$\forall x\forall y(x=y\lor\neg(x=y))$. The preceding observation
+recovers exactly classical PA in the truth-free language. Extend the
+language by $T$ and allow equality substitution throughout.
+Write $\mathrm{PA}_T$ for the resulting arithmetic axioms together with all instances of
+\begin{equation}
+        T(\ulcorner A\urcorner)\leftrightarrow A
+      \qquad\text{for every sentence $A$ of the expanded language}.  \label{ttruth}
+\end{equation}
+Here $\ulcorner A\urcorner$ names the Gödel code by a numeral. Uniform
+disquotation adds $\forall\bar x\,(T(\mathrm{sub}(\ulcorner F\urcorner,
+\bar x))\leftrightarrow F(\bar x))$, with $\mathrm{sub}$ the arithmetic
+operation that substitutes the numerals for the displayed variables.
+We write $\TA$ for the set of sentences true in standard arithmetic.
+
+\subsection{The model and its consequences}\label{standard}
+
+\begin{theorem}[Standard transparent truth]\label{truthmodel}
+There is a neighborhood CK model with individual domain $\N$, ordinary
+arithmetic at every world, and
+\[
+             w\force T(\ulcorner A\urcorner)\quad\Longleftrightarrow\quad
+             w\force A
+\]
+at every world for every sentence $A$. All uniform disquotation axioms
+hold. At the least world $g$ a true existential has a standard numeral witness
+and an omitted universal has an omitted numeral instance. The set of worlds
+can be chosen countable.
+\end{theorem}
+
+To obtain this model we need two properties of sentence values. A
+sentence and its truth ascription must receive the same value, so that
+every world treats them alike. Also, whenever a join of numeral
+instances equals $1$, some instance must itself equal $1$. This
+second property will give witnesses at the least world. We state the
+algebraic result here, use it to prove Theorem~\ref{truthmodel}, and
+give its construction in Section~\ref{semanticsentence}.
+
+\begin{theorem}[Transparent sentence values]\label{coeffthm}
+There is a nontrivial countably complete CK algebra $K$ and a value $v(A)$
+for every closed sentence in the arithmetic truth language. The finitary
+connectives have their CK operations, including the native residual for
+$\to$. Truth-free arithmetic takes its standard values in $\{0,1\}$,
+nonsentence codes have truth value $0$, and
+\begin{align*}
+ v(T(\ulcorner A\urcorner))&=v(A),\\
+ v(\exists x B(x))&=\bigvee_{n\in\N}v(B(\bar n)),&
+ v(\forall x B(x))&=\bigwedge_{n\in\N}v(B(\bar n)).
+\end{align*}
+Finite meets distribute over countable joins, and finite joins over
+countable meets. The unit is countably join-prime, so
+$\bigvee_n a_n=1$ implies $a_n=1$ for some $n$.
+\end{theorem}
+
+\begin{proof}[Construction of the model in Theorem~\ref{truthmodel}]
+Apply Theorem~\ref{coeffthm}. Let $L$ consist of the values of closed
+sentences, including numeral instances. This is a countable CK algebra.
+For each formula $B(x)$ the join of its instance values in $K$
+belongs to $L$, since it is the value of $\exists x B(x)$.
+It is still the least upper bound in $L$, and the same holds dually
+for the universal. These bounds inherit the distributive laws from $K$. Take its prime-filter frame and topology from
+Lemma~\ref{worldlemma}. Its least world is $g=\{1\}$.
+
+Use the actual numbers and ordinary arithmetic functions. At a world $F$,
+a true numerical equality holds and a false one fails. For the atomic
+predicate $T$, set
+\[
+          F\force T(\bar k)\quad\Longleftrightarrow\quad
+          k\text{ codes a sentence }A\text{ and }v(A)\in F .
+\]
+In arity $k$ take the functions $(n_1,\ldots,n_k)\mapsto
+\ext{v(B(\bar n_1,\ldots,\bar n_k))}$, where $\bar n_i$ is the numeral
+for the $i$th entry of the tuple, as $B$ ranges over formulas with numerical
+parameters. Lemma~\ref{worldlemma} verifies all the closure conditions on
+these functions, including the closure and interior operations in~\eqref{topq}.
+For every sentence $A$ one now has
+\begin{equation}
+                         F\force A\quad\Longleftrightarrow\quad v(A)\in F .
+                         \label{truthlemma}
+\end{equation}
+Indeed syntax induction with numeral assignments uses the given atomic
+rows at its base, the ternary edge test at a conditional, and the two
+neighborhood identities at a quantifier. At a truth atom this induction uses the assigned algebraic value
+of the coded sentence. It never needs to apply the induction hypothesis
+to the sentence that the atom names. Equation~\eqref{truthlemma} and
+$v(T(\ulcorner A\urcorner))=v(A)$ therefore give identical extensions
+even when the reference is cyclic. The conditional clause then gives
+both directions of~\eqref{ttruth} at every world. At each numeral tuple both directions of a uniform
+biconditional have extension $W$. Universally quantifying these tuples
+takes interiors of intersections of copies of $W$, yielding $W$ again.
+
+At $g$, equation~\eqref{truthlemma} is the test $v(A)=1$. If an existential passes
+it, countable join-primality supplies an instance of value $1$. A numerical
+meet equals $1$ precisely when every instance equals $1$, which proves the
+assertion about universals. Truth-free arithmetic takes its classical
+value for each assignment, and genuine identity validates substitution
+even in a truth formula.
+
+The individual domain is already $\N$. To make the set of worlds
+countable as well, we restrict the prime-filter frame. Start with $g$
+and one point of each nonempty basic open set. There are only countably
+many such sets because $L$ is countable. At each stage include the star
+of each chosen world. Whenever a chosen world omits a sentence
+conditional, include both worlds on an edge witnessing its failure.
+For each two-edge path among chosen worlds, include an intermediate
+world for the other bracketing, in both directions of the associativity
+law. Repeat for $\omega$ stages. Each stage adds only countably many
+worlds. Their union $Y$, with the restricted relations and the subspace
+topology, is a reduced frame and meets every nonempty open set.
+For each open $O$, density gives $\cl_Y(O\cap Y)=Y\cap\cl O$.
+Apply this to the open union of instance extensions, and dually to the
+union of their complements. Both quantifier operations therefore
+restrict to $Y$. The chosen edges preserve the conditional, so every
+formula retains its extension on $Y$.
+\end{proof}
+
+\begin{corollary}\label{arithresult}
+$\mathrm{PA}_T$ is arithmetically sound and $\omega$-consistent,
+including for formulas containing $T$. The same holds after adding
+uniform disquotation or $\TA$. For any arithmetic sentence $A$,
+\[
+           \TA\cup\mathrm{PA}_T\vdash A
+            \quad\Longleftrightarrow\quad \N\models A .
+\]
+\end{corollary}
+\begin{proof}
+Every premise is true at $g$, so every consequence is true there.
+At $g$ a formula and its negation cannot both hold. Indeed, if
+$g\force B$, then persistence gives $g^*\force B$, whereas
+$g\force\neg B$ would require $g^*\nforce B$.
+If $\exists x F(x)$ is provable, its truth at $g$ supplies some $n$
+with $g\force F(\bar n)$. A proof of $\neg F(\bar n)$ for that $n$
+would therefore contradict soundness. In the other direction, if
+every $F(\bar n)$ is provable, every instance has value $1$ and so
+does its meet. Hence $g\force\forall x F(x)$, excluding a proof of
+$\neg\forall x F(x)$. Arithmetic at $g$ is standard, and each true
+arithmetic sentence is itself a premise when $\TA$ is added.
+\end{proof}
+
+In Curry's argument the number of uses determines which conditional a
+proof yields. Suppose $S\vdash (C\leftrightarrow(C\to B))$. From the set
+$S\cup\{C\}$ one use of $C$ yields $C\to B$, and a second gives $B$.
+Equation~\eqref{deduction} therefore gives $S\vdash (C^2\to B)$. If
+$S$ also proved $C\to B$, the reverse direction of the biconditional
+would give $C$ and hence $B$ in $S$ alone. For example take
+$S=\mathrm{PA}_T$, $B=\bot$, and let $C$ say that its own
+truth implies $\bot$ (diagonal substitution followed by~\eqref{ttruth}).
+Corollary~\ref{arithresult} gives $S\nvdash\bot$, so $S\cup\{C\}\vdash\bot$
+while $S\nvdash (C\to\bot)$.
+
+\section{Constructing the sentence values}\label{semanticsentence}
+Truth ascriptions prevent a direct recursion on formula length.
+Evaluating $T(\bar n)$ can require the value of a sentence that itself
+mentions $T(\bar n)$. We treat the semantic clauses as simultaneous
+equations, with one unknown value for each sentence. The quantifier
+clauses also enter the system. The value of $\exists x B(x)$ must be the
+join of the values assigned to all its numeral instances.
+
+The construction has three steps. First we build an algebra of tables
+in which the equations can be solved even when a right-hand side refers
+back to its own unknown. Next we form families of table values. In a
+family, attaining the unit value in a countable join requires selecting
+a particular summand that attains the unit. This is what the numeral
+witness property demands. Finally we use pairs of family values to
+interpret CK negation and implication while retaining both solvability
+and witnesses.
+
+\subsection*{Solving simultaneous equations with tables}
+
+\begin{lemma}[Coefficient tables]\label{coefficienttables}
+For each infinite cardinal $\lambda$ there is a nontrivial bounded
+lattice $H_\lambda$ with integral commutative product, residual and
+involution, admitting all bounds of size at most $\lambda$. In
+$H_\lambda$ every set-indexed system with one defining expression
+per unknown has a simultaneous solution for expressions of finite
+depth in these operations and bounds. Additional specified
+coefficients may be used as constants.
+\end{lemma}
+\begin{proof}
+A coefficient move is a partial function $\lambda\rightharpoonup\lambda$. Order the set $D_0$
+of moves by extension and write $o$ for the empty move. A continuous
+map of moves is monotone and preserves unions of increasing directed
+families. Tuples of up to $\lambda$ moves are encoded by disjoint
+columns of a partial function, with continuous packing and projections.
+For a tagged move use a separate header cell for its index, with the
+remaining cells encoding its payload. Once a header is present, extensions
+must retain its index. Reading a payload when the header is present
+and returning $o$ while waiting for a header gives a continuous map.
+
+A table $A:D_0\times D_0\longrightarrow[0,1]$ assigns a real
+score to each pair of moves. Extending the first move can only raise
+its score, and extending the second can only lower it. The table
+need not be continuous. To compare $A$ with $B$, suppose we are
+given the first move $a$ for $A$ and the second move $y$ for $B$.
+We write $A\le B$ if continuous maps of $(a,y)$ supply the missing
+moves $x,b$ so that
+\[
+                        A(a,x)\le B(b,y)\qquad(a,y\in D_0).
+\]
+For $A\le A$, take $x=y$ and $b=a$. To compose comparisons $A\le B$
+and $B\le C$, fix the external inputs $a,z$. The first pair of maps
+returns a $B$-move $b$ as a function of $a,y$, and the second returns
+a $B$-move $y$ as a function of $b,z$. Start the pair $(b,y)$ at
+$(o,o)$, feed the outputs back into the inputs, and take the union
+after $\omega$ iterations. Continuity makes this a fixed pair.
+It varies continuously with $(a,z)$, since each finite iteration
+does and their increasing union does. At this pair both comparisons
+use exactly the same entry $B(b,y)$. Their external outputs therefore
+give $A\le C$. This wiring of the two intermediate moves is the
+feedback used in the $\mathrm{Int}$ construction of Joyal, Street and
+Verity~\cite{jsv}. Identify mutually comparable tables.
+
+Use constant tables for $0,1$. The constant one is the greatest
+element and the constant zero is the least. Their reverse comparison
+would require $1\le0$ in the reals. Put
+\[
+ \bar A(x,a)=1-A(a,x),\qquad
+ (A\otimes B)((a,b),(x,y))=\max(0,A(a,x)+B(b,y)-1).
+\]
+Swapping the two maps reverses a comparison under the bar. Pairing
+maps for two comparisons gives monotonicity of tensor. Reordering
+and regrouping tuples give symmetry and associativity, and adding or
+discarding the moves of a constant-one factor gives the unit.
+Define $B\to C=\overline{B\otimes\bar C}$. For both comparisons
+$A\otimes B\le C$ and $A\le B\to C$, the external inputs are
+$a,b,z$ and the required outputs are $x,y,c$. The same continuous
+maps work in both directions, because
+\[
+ \max(0,A(a,x)+B(b,y)-1)\le C(c,z)
+ \quad\Longleftrightarrow\quad
+ A(a,x)\le\min(1,1-B(b,y)+C(c,z)).
+\]
+The right side uses the tuple coordinates of the residual up to
+permutation. This proves residuation, and $A\to0$ represents $\bar A$.
+
+For a nonempty list $(A_i)$ of size at most $\lambda$ its join has positive
+input a tagged move and negative input a tuple $(y_i)$. Its score is
+$A_i(a,y_i)$ if the header specifies a valid index $i$ and its payload
+is $a$. A missing or invalid header scores zero. Injections supply a
+fixed header and project the corresponding challenge. Given comparisons
+$A_i\le B$ for all $i$, use the maps for the indicated branch, putting
+its returned challenge in column $i$. Until a valid header appears
+return empty moves. These maps are continuous, and the score zero
+verifies the comparison when no valid header appears. This proves the
+least-upper-bound property. Define a meet by taking the bar of the
+join of the bars. It selects an instance by the negative header and
+scores one when that header is missing or invalid.
+
+It remains to solve the equations. The reason for using a header
+at a join or meet is that even an infinite bound reads at most one
+branch at any fixed pair of moves. Take a real coordinate for each unknown and
+each pair of coefficient moves. The coordinates range over a product
+of copies of $[0,1]$. Choose representative tables for any prescribed
+coefficients. At each fixed pair of moves the right side of an equation
+uses finitely many coordinates, continuously in their real values.
+Indeed product reads two entries, involution reads one, and even a
+$\lambda$-indexed bound consults a single indicated entry or scores an
+endpoint. Finite expression depth gives the assertion for a whole body.
+The tables form a closed subset of this cube, since their order
+conditions are closed inequalities between coordinates. The body map
+preserves these conditions. For example, extending a positive join
+move either leaves its score zero, supplies a valid header for the
+first time, or extends the payload of the same branch. The dual
+observation gives the meet case.
+
+To solve a finite set of the coordinate equations, retain just the
+entries on their left-hand sides. The real values of these entries
+range over a compact convex polytope cut out by the table inequalities
+and the bounds $0,1$. It is nonempty since the all-zero assignment is
+allowed. Any point of the polytope extends to a full collection of
+tables. At an entry $(a,x)$ of an unknown $X$, take the maximum of
+zero and the retained values of $X$ at entries $(b,y)$ with
+$b\subseteq a$ and $x\subseteq y$. This is monotone in the required
+directions and agrees with the prescribed values at retained entries.
+Each coordinate of the extension is continuous in the finite data.
+
+Extend a point of the polytope, evaluate the right-hand sides, then
+restrict to the retained entries. This is a continuous self-map of the
+polytope. Brouwer's theorem gives a fixed point, and its extension
+solves the chosen finite set of equations. In the compact space of
+all monotone tables each coordinate equation defines a closed set.
+We have just shown that every finite intersection of these sets is
+nonempty, so there is a table assignment satisfying all equations at
+once. Its equivalence classes give the required solution in $H_\lambda$.
+\end{proof}
+
+\subsection*{Families of values and numeral witnesses}
+
+The coefficient tables solve the equations. To make the unit
+countably join-prime, we now give each family $A$ a further input
+$u$, with $A(u)$ a value in the coefficient algebra. At a join this
+input must specify a branch. A comparison of two families will use
+one map, called a \emph{response}, to transform any input for the
+first family into an input for the second. We define the permitted
+responses before giving the order and operations on families.
+
+Unlike the continuous maps on coefficient moves, a response can
+read a countable sequence of tags before returning a tag. We need this
+when distributing a finite join over a countable meet. The same
+response must handle the case in which every entry of the meet selects
+its second disjunct.
+
+Put $\kappa=2^{\aleph_0}$ and $D=\{u:u\text{ is a partial function }
+\kappa\rightharpoonup\kappa\}$. Fix disjoint columns for tuples and
+a header cell for tags. For every nonempty finite or countable index
+set in use, tuples of that arity can be packed and projected, with
+every tuple represented. Write $\langle u,v\rangle$ for a packed pair.
+The tagged input $(i,u)$ has header $i$ and payload $u$.
+Missing cells are allowed, including a missing header.
+
+An element $e\in D$ can itself encode a response. Write $e*u$ for
+its output on $u$. The output is a partial function, so it suffices
+to say how $e$ answers a request for one output cell.
+Fix codes in $\kappa$ for a requested output cell $r$ together with
+a history $h$ of answers of any countable ordinal length. Such a coding
+exists since $\kappa^{\aleph_0}=\kappa$ and $\aleph_1\le\kappa$.
+An instruction in $e$ at $(r,h)$ either returns a symbol or requests
+a cell of $u$. Start with empty history. A request appends the answer
+to the history, and at a limit use the whole preceding history.
+The cell $(e*u)(r)$ contains the returned symbol if there is a
+return at a countable stage. A missing instruction or requested cell,
+or a run with no such return, leaves the output cell missing. This
+defines application on every pair of inputs. Call a map $u\mapsto e*u$
+a response. There is no effectiveness requirement on the instruction
+table $e$.
+
+\begin{lemma}[Operations on responses]\label{responsemaps}
+Responses include constants, identity and projections. They are closed
+under composition, finite and countable tupling, and branching on a tag.
+They can read a countable list of tags before choosing an output tag.
+Application on paired inputs is a response. For every response $F$
+on paired inputs there is a response $S$ such that
+\[
+                 S(u)*v=F(\langle u,v\rangle)\qquad(u,v\in D).
+\]
+\end{lemma}
+\begin{proof}
+For a constant, put a return instruction at each of its defined
+cells. To return a projection, request its cell in the corresponding
+column. For a tuple of responses, the requested output cell tells
+which response to run. To branch on a tag, request its header first.
+To read all the tags, request them in order and use the instruction
+at the history of length $\omega$. Any desired rule on completed
+valid tag lists can be used there.
+
+To compose responses, answer each request of the outer computation by
+running the inner one at the requested cell. For application on an
+input pair $(e,u)$, read the next instruction from the first component
+and answer its request from the second. In either simulation the next
+external request or return is determined by the requested cell and the
+history of external answers. To fill an instruction cell, replay the
+simulation on the recorded answers until one further answer is needed
+or a value is returned. An impossible history can be left
+undefined. A successful simulation uses a countable sum of countable
+numbers of steps, hence finishes at a countable stage. If an internal
+computation required for a return remains undefined, the simulation
+makes no return.
+
+For $S(u)$, its requested cell $(r,h)$ asks for an instruction
+to be run against $v$. Simulate $F$ at cell $r$ with its first
+component supplied by $u$. Answer the successive requests to the
+second component from the supplied history $h$. When those answers
+are exhausted, output the next request to the second component, or
+the return instruction if the simulation returns. This prescription
+itself reads only $u$ and gives the required response $S$. On an
+actual $v$ the successive replays follow the very same history as
+$F$. A return in either computation gives a return with the same
+symbol in the other, since even countably many successful replays
+use only countably many steps.
+\end{proof}
+
+\paragraph{The distributive lattice of families.}
+Take the coefficient algebra $H=H_{|D|}$ from
+Lemma~\ref{coefficienttables}. A family is any map $A:D\to H$.
+A single response must witness a comparison at every input. Put
+\[
+ A\preceq B\quad\Longleftrightarrow\quad
+   (\exists e\in D)(\forall u\in D)\ A(u)\le B(e*u).
+\]
+Medvedev reducibility likewise uses one map on all inputs
+\cite[Definition~4.1]{medvedev}. Here each comparison also uses the
+order in $H$. Identity and composition give a preorder.
+Write $L$ for the quotient by mutual comparison. Use the constant
+zero and unit families for its endpoints. On representatives set
+\begin{align*}
+ (A\otimes B)(\langle u,v\rangle)&=A(u)B(v),\\
+ (A\Rightarrow B)(e)&=\bigwedge_{v\in D}
+                   \bigl(A(v)\to_H B(e*v)\bigr),\\
+ (\bigwedge_i A_i)(u)&=\bigwedge_i A_i(u_i),\\
+ (\bigvee_i A_i)(u)&=
+ \begin{cases} A_i(v)&u\text{ has a valid header }i\text{ and payload }v,\\
+                 0_H&\text{otherwise}.
+ \end{cases}
+\end{align*}
+Here $u_i$ denotes the $i$th column. The last two operations allow
+any nonempty finite or countable index set. Pair packing for the first
+line uses a partition of all cells into two columns.
+
+\begin{lemma}[Countable bounds in the algebra of families]\label{responsealgebra}
+$L$ is a nontrivial bounded distributive lattice with an integral
+commutative monoid, its residual, and all countable bounds. Finite
+meet distributes over countable join, and finite join over countable
+meet. If a nonempty countable join is the unit, one of its entries
+is the unit.
+\end{lemma}
+\begin{proof}
+Constants give the bounds, and $1_H\nleq0_H$ separates them.
+Projections compare a meet to its factors. Tuple the given responses
+to compare a common lower bound to the meet. Tags give injections
+into a join. To compare a join to a common upper bound, read its tag
+and run the comparison for the chosen branch on the payload. With
+an invalid or missing tag the source score is zero. These are
+the bounding properties on the preorder itself.
+
+Pairing comparisons makes product monotone. Reordering and regrouping
+columns give symmetry and associativity. Adding or dropping a dummy
+input gives the constant unit. If $A\otimes B\preceq C$ via $F$, then
+\[
+ A(u)B(v)\le C(F(\langle u,v\rangle))=C(S(u)*v)
+\]
+for $S$ in Lemma~\ref{responsemaps}. Coefficient residuation and the
+meet over $v$ give $A\preceq B\Rightarrow C$. Conversely, a response
+$S$ witnessing the latter comparison yields the response
+$\langle u,v\rangle\mapsto S(u)*v$ for the former. This adjunction
+also makes the residual independent of the representatives.
+
+For $H_0\land\bigvee_i A_i\preceq\bigvee_i(H_0\land A_i)$, read
+the join tag $i$ in the second input. Keep that tag and pair the
+first input with the chosen payload. The scores then agree, and a
+missing or invalid tag on the source gives score zero. For the dual
+law start with a tuple of inputs to $H_0\lor A_i$, one per $i$.
+Read all their tags. If any tag is invalid or missing, the source
+meet is zero. If all are valid and some select $H_0$, choose the
+first such index in the enumeration and return its payload on the
+$H_0$ side of $H_0\lor\bigwedge_i A_i$. The source meet is bounded
+by that score. If all select $A_i$, return the tuple of their
+payloads on the meet side. Its score equals the source score.
+Lemma~\ref{responsemaps} implements this one response, including the
+choice made after countably many queries. The converse inequalities
+are lattice laws.
+
+Finally, to say that the class of $A$ equals the unit is to say that
+the constant unit family reduces to $A$, since the reverse comparison
+always holds. A response from the unit to $A$, applied to the empty move,
+supplies an input $u$ with $A(u)=1_H$. Conversely the constant
+response returning any such $u$ witnesses that $A$ is the unit.
+A join of score $1_H$ therefore has a valid tag and
+a payload of score $1_H$ in that branch.
+\end{proof}
+
+\subsection*{Assigning CK values to sentences}
+
+\begin{proof}[Proof of Theorem~\ref{coeffthm}]
+\emph{Solving equations in families.} First consider the bounded lattice $L$ just constructed. Any set of
+simultaneous definitions in its positive operations (bounds, product
+and residual) can be solved when each right side is a finite-depth
+expression using at most countable bounds. In particular the definitions
+may refer back to their own inputs. For each unknown $X$ and $u\in D$
+introduce one coefficient address $X_u$. Expand the family operations
+above at that input. Even the residual gives a coefficient expression
+of depth two, a meet of $|D|$ residuals. The indices $e*v$ in this
+expression are already determined by the two partial functions,
+independently of every unknown coefficient. Thus these are precisely
+the simultaneous equations covered by Lemma~\ref{coefficienttables}.
+Their solution gives the specified equalities of $H$-values at each
+input, hence the required equalities in $L$.
+
+\emph{Adding involutive negation.} A sentence will now receive a
+pair $(a,b)$ of family values. Its negation will receive $(b,a)$.
+Order the first coordinate as in $L$ and the second in reverse, so
+this swap reverses the order. Keep just the \emph{orthogonal} pairs,
+those satisfying $ab=0$. This is the twist-product construction
+\cite[Theorem~3.1]{twist}. Swap the coordinates for negation and put
+\[
+ (a,b)(c,d)=\bigl(ac,(a\Rightarrow d)\land(c\Rightarrow b)\bigr).
+\]
+The new components have product zero, since $ac(a\Rightarrow d)\le cd=0$.
+The negative coordinate of a triple product is the meet of the three
+residuals from two positive coordinates to the remaining negative one.
+This gives associativity by currying. The top $(1,0)$ acts as unit
+because $b\le a\Rightarrow0$. The bottom is $(0,1)$.
+A product is bottom exactly when $a\le d$ and $c\le b$, equivalently
+when the first pair lies below the swap of the second.
+It follows that $xz\le y$ iff $xz\neg y$ is bottom iff
+$z\le\neg(x\neg y)$. Thus $x\to y=\neg(x\neg y)$ is the residual and
+$x\to0=\neg x$. A join of pairs takes the join of the first coordinates
+and the meet of the second. Their product is zero since product preserves
+existing joins and each first coordinate annihilates the common meet.
+Swapping coordinates gives the meet. Both distributive laws now follow
+coordinatewise from Lemma~\ref{responsealgebra}. If a countable join of pairs equals $(1,0)$, its first coordinates
+have join $1$ in $L$. Lemma~\ref{responsealgebra} supplies a summand
+whose first coordinate is $1$. Orthogonality forces its second coordinate
+to be $0$, so that same summand is the unit in the algebra of pairs.
+
+\emph{Imposing the sentence equations.} Introduce two unknowns
+$x_i,y_i$ in $L$ for each closed sentence $i$. For each sentence
+write $(x_i^0,y_i^0)$ for the pair prescribed by its semantic clause,
+expressed in these unknowns. For instance, if $i$ is a conditional,
+use the pair residual on the unknown pairs of its antecedent and
+consequent. An arithmetic atom receives $(1,0)$ or $(0,1)$ according
+to its truth in $\N$. For $T(t)$, evaluate the closed term $t$ in
+$\N$ and copy the unknown pair for the sentence it codes, using $(0,1)$
+if it codes no sentence. For a quantifier, take the pair join or meet
+over its numeral instances.
+
+The equation-solving result applies to unknowns ranging independently
+over $L$, whereas the pairs we need must satisfy $x_i y_i=0$.
+To enforce that condition include one extra meet as follows.
+\[
+             x_i=x_i^0,\qquad y_i=y_i^0\land(x_i\Rightarrow0).
+\]
+The first step of the proof gives a simultaneous solution. At that
+solution $y_i\le x_i\Rightarrow0$, so residuation makes every pair
+$(x_i,y_i)$ orthogonal. Each semantic clause takes orthogonal inputs
+to an orthogonal output, as verified above. Hence $x_i^0 y_i^0=0$ and
+$y_i^0\le x_i^0\Rightarrow0=x_i\Rightarrow0$. The extra meet now
+returns $y_i^0$ itself. Thus the solution satisfies exactly the
+semantic equations, including those with cycles through antecedents
+or quantifiers. The classical tables at the endpoints give ordinary
+truth-free arithmetic by syntax induction. At each numeral tuple a
+disquotation biconditional has value one, and its universal closure
+still has value one.
+
+\end{proof}
+
+\appendix
+\section{Why the standard quantifier clauses lose completeness}\label{gap}
+
+Theorem~\ref{complete} uses neighborhoods to interpret the quantifiers.
+Suppose we keep the same CK frames, constant domain $D$, and propositional
+clauses, but give the quantifiers their standard truth conditions at each
+world $w$. With the other variables held fixed, these conditions are
+\begin{align*}
+ w\force\forall x F(x)&\iff w\force F(d)\text{ for every }d\in D,\\
+ w\force\exists x F(x)&\iff w\force F(d)\text{ for some }d\in D.
+\end{align*}
+Call these models \emph{pointwise}. CK remains sound for them because
+the discrete topology gives exactly these clauses in~\eqref{topq}. But
+completeness fails even for a single sentence with no premises. We give a
+sentence $K$ such that every pointwise model forces $K$ at its least
+world $g$, then show that CK cannot prove $K$.
+
+\subsection*{A sentence that uses a witness at an intermediate world}
+
+Use unary predicates $A_0,A_1,B_0,B_1,E$ and a propositional letter $C$.
+The formulas $U$ and $V$ each require at least one of two predicates to hold of each individual.
+\[
+ U=\forall x(A_0x\lor A_1x),\qquad V=\forall x(B_0x\lor B_1x).
+\]
+Suppose $U$ holds at $a$, $V$ holds at $b$, and $R(a,b,w)$.
+If for some $d$ the two worlds supply opposite indices, then $w$ forces
+the first of the following sentences. The second uses matching indices
+and requires $E$ on the $A$ side of the fusion.
+\begin{align*}
+ H&=\exists x\bigvee_{i<2}(A_i x\sk B_{1-i}x),\\
+ Q&=\exists x\bigvee_{i<2}\big((E x\land A_i x)\sk B_i x\big).
+\end{align*}
+
+\begin{theorem}\label{gapthm}
+Put
+\begin{equation}
+ G=\big(U\land(C\to\exists x E x)\big)\sk V,\qquad
+ K=G\to\big(H\lor(C\to Q)\big).                                \label{gapform}
+\end{equation}
+Then $g\force K$ in every pointwise model, but $\nvdash K$ in CK.
+\end{theorem}
+
+\begin{proof}[Validity in pointwise models]
+At $g$ an implication tests inclusion of extensions. Take any $w\force G$.
+By the fusion clause there are $a,b$ with $R(a,b,w)$ such that
+$a\force U\land(C\to\exists x E x)$ and $b\force V$.
+If $w\force H$, the disjunction in the consequent already holds.
+Suppose then that $w\nforce H$. To prove $w\force C\to Q$, fix any
+$R(w,c,z)$ with $c\force C$. We need $z\force Q$.
+
+\emph{Find the individual.} The two edges first combine $a$ with $b$,
+then their output $w$ with $c$. Exchange and associativity let us
+combine $a$ with $c$ first. Thus for some $m$ we have $R(a,c,m)$ and
+$R(m,b,z)$. Since $a\force C\to\exists x E x$ and $c\force C$, the
+first edge gives $m\force\exists x E x$. The pointwise existential
+clause now supplies a particular $d\in D$ with $m\force E(d)$.
+
+\emph{Match the indices for that individual.} Apply $U$ at $a$ to $d$
+and choose $i$ with $a\force A_i(d)$. If $b\force B_{1-i}(d)$,
+the original edge $R(a,b,w)$ gives $w\force H$, contrary to assumption.
+But $b\force V$, so $b\force B_i(d)$. Also $a\ord m$ by $R(a,c,m)$,
+so $A_i(d)$ persists to $m$. Now $m\force E(d)\land A_i(d)$ and
+$b\force B_i(d)$. The edge $R(m,b,z)$ gives the required instance
+of $Q$ at $z$. This proves $w\force C\to Q$ and hence $g\force K$.
+\end{proof}
+
+The decisive step was choosing $d$ at $m$. With the neighborhood
+clause, $m\force\exists x E x$ says that every neighborhood of $m$
+meets some $\val{E(d)}$. The world forcing the instance can differ
+from $m$, whereas the edge that we need to reach $z$ has $m$ itself
+as input. To show that CK cannot recover the conclusion by a different
+argument, we now give an algebraic valuation that refutes $K$.
+
+\subsection*{An algebra in which the sentence fails}
+
+In an algebra, $K$ has value $1$ exactly when the value of $G$ lies
+below that of $H\lor(C\to Q)$. We will make that inequality fail
+at a single coordinate, denoted $ab$. The letters $a,b,c$ in the
+construction label the three inputs to the fusions in the preceding
+proof. A coordinate such as $ac$ records a product of two inputs, and
+$abc$ records a product of all three. The $ac$ coordinate keeps a
+separate entry for each $n\in\N$, so that we can compute both the join
+interpreting $\exists x E x$ and the individual terms in $Q$.
+
+\paragraph{The coordinates and their products.}
+Let $B$ be the complete Boolean algebra of regular open sets of Cantor
+space $2^{\N}$. Its meet of two elements is intersection, its arbitrary
+join is the interior of the closure of their union, and its Boolean
+complement is the interior of the set complement. Write $D^i_n$ for
+the clopen set of sequences having bit $i$ at $n$. For an element of
+any of the complete Boolean algebras below let $\eps(u)$ be $1$ if
+$u\ne0$ and $0$ otherwise. It preserves arbitrary joins into
+$\mathbf2=\{0,1\}$. Use the following eight coordinates of a product
+lattice $L_0$, indexed by subsets of $\{a,b,c\}$. For example $ac$
+in this table means the subset $\{a,c\}$.
+\[
+\begin{array}{c|cccccccc}
+ S&\varnothing&a&b&c&ab&ac&bc&abc\\ \hline
+ L_S&\mathbf2&B&B&\mathbf2&B\times\mathbf2&B^{\N}&B&\mathbf2
+\end{array}
+\]
+Write $u_S$ for the tuple with entry $u$ at $S$ and zero elsewhere.
+Every tuple is the join of its pure tuples $u_S$. Define a commutative
+product $*$ on these and extend it to all tuples by joins. Overlapping supports have zero product. The empty
+coordinate acts by Boolean scalars. On disjoint nonempty supports
+use the following complete table, with $u,v\in B$, $s\in\mathbf2$,
+$k\in B\times\mathbf2$, $X\in B^{\N}$ and $v'\in B$.
+\begin{align*}
+ u_a*v_b&=(u\land v,\ \eps(u)\land\eps(v))_{ab},&
+ u_a*1_c&=(u,u,\ldots)_{ac},&
+ v_b*1_c&=v_{bc},\\
+ k_{ab}*s_c&=(\eps(k)\land s)_{abc},&
+ u_a*v'_{bc}&=(\eps(u)\land\eps(v'))_{abc},&&\\[-2pt]
+ X_{ac}*v_b
+ &=
+  \left(\bigvee_{n\in\N,\ i<2}\big[\eps(X_n\land D_n^i)
+                    \land\eps(v\land D_n^{1-i})\big]\right)_{abc}.
+\end{align*}
+The last line tests for opposite bits. The product is $1$ at $abc$
+precisely when, for some $n$, the entry $X_n$ meets one bit cylinder and $v$ meets
+the other. In particular, if $X$ is concentrated at $n$ and both
+$X_n$ and $v$ lie inside $D_n^i$, the product is zero. We will use
+this calculation for $Q$. The products with $0_c$ are zero. Each displayed operation
+preserves arbitrary joins in both arguments, using the complete Boolean
+algebra law $u\land\bigvee v_j=\bigvee(u\land v_j)$.
+The element concentrated at $1_{\varnothing}$ is a unit.
+
+For associativity the only nontrivial triple of pure supports is
+$a,b,c$. With $s=1$ all three bracketings have value
+$\eps(u)\land\eps(v)$ at $abc$. For the $ac,b$ bracketing, if $u,v$
+are nonempty, choose distinct sequences in the two open sets. This
+is possible even for equal opens since Cantor space has no isolated
+points. At a coordinate of disagreement the two cylinder intersections
+are nonempty. The other two bracketings give the claimed value from
+the table. Zero scalars, repeated supports and the empty support give
+the remaining cases. Join preservation now proves associativity on
+all tuples.
+
+\paragraph{Making the unit greatest.}
+CK requires its monoid unit to be the greatest element. To obtain
+this property, let $J$ be the largest tuple. Since $1_{\varnothing}\le J$,
+$J*J=J$, and $j(t)=t*J$ is an extensive idempotent join-preserving
+map. Take $L=\{t:j(t)=t\}$. Arbitrary joins and meets of fixed
+points are computed in $L_0$. This follows for meets by monotonicity and
+extensivity. Products of fixed points are fixed by associativity.
+On $L$, $J$ is both the unit and the greatest element. Products
+preserve joins, so $r\Rightarrow s=\bigvee\{v:rv\le s\}$ is their
+residual. Also $j(u)j(v)=j(u*v)$. The lattice satisfies both
+distributions of a finite bound over arbitrary bounds of the other
+kind, inherited from $L_0$.
+
+For later calculations write $[u]_S=j(u_S)$. Multiplication by $J$
+leaves the entry $u$ at $S$ unchanged and can add entries only at
+strict supersets of $S$. The empty coordinate of $J$ acts as the
+unit, and every other nonzero product adds a disjoint support.
+
+\paragraph{Supplying CK negation.}
+Take two disjoint copies of $L$ ordered as the ordinal
+sum $L^{\mathrm{op}}+L$. Write $a'$ for a point in the lower copy
+and $a$ for its upper mate. Swap copies for involution. Keep the old
+product in the upper copy and set
+\[
+             ab'=(a\Rightarrow b)',\qquad a'b'=J'.
+\]
+The unit is $J$ and the bottom is $J'$. Associativity with one lower
+argument is the currying law, and with two lower arguments the product
+is $J'$. To check residuation, $xy\le z'$ is symmetric in the three
+upper-or-lower inputs $x,y,z$, where the prime on a signed input
+means its mate. With three uppers it is false, with two uppers it
+reduces to their product lying below the mate of the third, and with
+at least two lowers it is true. Thus $x\to y=(xy')'$ is the residual
+and agrees with the old residual on uppers. Nonempty meets and joins
+within a copy are preserved, and both finite-over-arbitrary
+distributions survive the ordinal sum because in a mixed family a join
+is determined by its upper members and a meet by its lower members.
+Every CK theorem must have value $1$ in this algebra. Indeed, every
+sequent rule preserves the inequality from the product of the assumptions
+to the conclusion, and the empty product is $1$. The implication rules use
+residuation and the quantifier rules use bounds over $\N$ and the two
+distributive laws.
+
+\begin{proof}[Underivability in CK]
+Use $\N$ as the domain and assign the predicates the following values
+in the upper copy of the algebra.
+\[
+ A_i(n)=[D^i_n]_a,\quad B_i(n)=[D^i_n]_b,\quad C=[1]_c,\quad
+ E(n)=[\delta_n]_{ac}.
+\]
+Here $\delta_n$ has $1_B$ at $n$ and zero everywhere else. We compare
+the two sides of $K$ at the first component of the $ab$ coordinate.
+
+\emph{The antecedent $G$.} For each $n$ the two bit cylinders cover
+$1_B$, so the value of $A_0(n)\lor A_1(n)$ is always $[1_B]_a$.
+Taking the meet over $n$ gives $U=[1_B]_a$, and similarly
+$V=[1_B]_b$. The join of the $\delta_n$ is the constant sequence
+$(1_B,1_B,\ldots)$. Since $j$ preserves joins, the product table gives
+\[
+ U C=[(1_B,1_B,\ldots)]_{ac}=\bigvee_n E(n).
+\]
+At $ac$ this join has $1_B$ at every position, although each $E(n)$
+has $1_B$ only at position $n$. Thus $UC$ lies below the join even
+though it lies below no single $E(n)$. By residuation
+$U\le C\to\exists x E x$, so $G=UV$ has entry
+$(1_B,1)$ at $ab$. Its first component is therefore $1_B$.
+
+\emph{The first disjunct $H$.} Each product $A_i(n)B_{1-i}(n)$
+has first component $D_n^i\land D_n^{1-i}=0$ at $ab$, since no sequence
+has both bits at position $n$. The join over $i,n$ still has zero
+there.
+
+\emph{The second disjunct $C\to Q$.} Consider the product
+$(E(n)\land A_i(n))B_i(n)$. The first factor is supported on
+supersets of $ac$, the second on supersets of $b$. The only disjoint
+pair of supports is $ac,b$. At $ac$ the first factor is the meet of
+$\delta_n$ with the constant sequence of value $D_n^i$. It is thus
+concentrated at $n$, with entry $D_n^i$ there. At $b$ the second
+factor is also $D_n^i$. The opposite-bit test gives zero. This holds
+for every $n,i$, so $Q$ is the zero tuple in the upper copy.
+By residuation $(C\to Q)C\le Q$. Any nonzero $ab$ entry of
+$C\to Q$ would give $1$ at $abc$ on multiplication by $C=[1]_c$.
+Thus $C\to Q$ has zero $ab$ entry.
+
+Both disjuncts have zero first component at $ab$, where $G$ has
+$1_B$. Hence $G\nleq H\lor(C\to Q)$ and $K$ has value below the
+unit. Every CK theorem takes the unit value in this algebra, so
+$\nvdash K$.
+\end{proof}
+
+Thus the standard world-by-world quantifier clauses validate a
+sentence beyond the theorems of CK. By Theorem~\ref{complete} some
+neighborhood model refutes $K$ at $g$, while the first half of
+Theorem~\ref{gapthm} shows that no pointwise model can do so.
+
+\begin{thebibliography}{99}
+\bibitem{restalltruth} Greg Restall, \emph{Arithmetic and Truth in
+{\L}ukasiewicz's Infinitely Valued Logic}, Logique et Analyse 36 (1993),
+25--38. \href{https://consequently.org/writing/arithluk/}{Author's edition}.
+\bibitem{fieldrestricted} Hartry Field, \emph{Naive Truth and Restricted
+Quantification: Saving Truth a Whole Lot Better}, Review of Symbolic Logic 7
+(2014), 147--191. \href{https://doi.org/10.1017/S1755020313000312}{Publisher's article}.
+\bibitem{fieldtruth} Hartry Field, \emph{Saving the Truth Schema from Paradox},
+Journal of Philosophical Logic 31 (2002), 1--27.
+\href{https://doi.org/10.1023/A:1015063620612}{Publisher's article}.
+\bibitem{galatosono} Nikolaos Galatos and Hiroakira Ono,
+\emph{Algebraization, parametrized local deduction theorem and interpolation
+for substructural logics over FL}, Studia Logica 83 (2006), 279--308.
+\href{https://dspace.jaist.ac.jp/dspace/handle/10119/4989}{Authors' version}.
+\bibitem{restall} Greg Restall, \emph{Models for Substructural Arithmetics},
+Australasian Journal of Logic 8 (2011), \S2.
+\href{https://doi.org/10.26686/ajl.v8i0.1814}{Publisher's article}.
+\bibitem{isl} Greg Restall, \emph{An Introduction to Substructural Logics},
+Routledge, 2000, ch.~11, \emph{Frames I: Logics with Distribution}.
+\href{https://www.routledge.com/An-Introduction-to-Substructural-Logics/Restall/p/book/9780203016244}{Publisher's edition}.
+\bibitem{mg} Edwin D. Mares and Robert Goldblatt,
+\emph{An Alternative Semantics for Quantified Relevant Logic},
+Journal of Symbolic Logic 71 (2006), 163--187.
+\href{https://doi.org/10.2178/jsl/1140641167}{Publisher's article}.
+\bibitem{goldblatt} Robert Goldblatt, \emph{Topological Proofs of Some
+Rasiowa--Sikorski Lemmas}, Studia Logica 100 (2012), 175--191.
+\href{https://homepages.ecs.vuw.ac.nz/~rob/papers/rslemma.pdf}{Author's version}.
+\bibitem{jsv} Andr\'e Joyal, Ross Street and Dominic Verity,
+\emph{Traced Monoidal Categories}, Mathematical Proceedings of the
+Cambridge Philosophical Society 119 (1996), 447--468.
+\href{https://doi.org/10.1017/S0305004100074338}{Publisher's article}.
+\bibitem{medvedev} Davide Trotta, Manlio Valenti and Valeria de Paiva,
+\emph{Categorifying Computable Reducibilities}, Logical Methods in
+Computer Science 21(1) (2025), article~15.
+\href{https://lmcs.episciences.org/15226/pdf}{Published article}.
+\bibitem{twist} Manuela Busaniche and Roberto Cignoli,
+\emph{The subvariety of commutative residuated lattices represented by
+twist-products}, Algebra Universalis 71 (2014), 5--22.
+\href{https://doi.org/10.1007/s00012-014-0265-4}{Publisher's article}.
+\end{thebibliography}
+\end{document}

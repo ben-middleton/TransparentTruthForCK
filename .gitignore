@@ -1,0 +1,16 @@
+# Lake build products and downloaded packages
+/.lake/
+*.olean
+*.ilean
+
+# LaTeX build intermediates
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# macOS Finder metadata
+.DS_Store
