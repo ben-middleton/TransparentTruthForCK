@@ -1,5 +1,4 @@
 import TransparentTruthForCK.ResponseMaps
-import TransparentTruthForCK.PrimeFilter
 
 namespace CK.ResponseDomain
 abbrev Family (H : Type) := Move → H

@@ -1,3 +1,4 @@
+import TransparentTruthForCK.FineFilter
 import TransparentTruthForCK.IntervalScalars
 import TransparentTruthForCK.CubicalGrid
 
@@ -154,5 +155,53 @@ theorem tower (sys : I → Polynomial I) (l : List I) (N : Nat) :
         unfold Near; omega
       · have l : n < N := by omega
         simpa only [q,if_neg (show n+1 ≠ N+1 by omega),if_neg (show n ≠ N+1 by omega)] using regular n l i
+
+
+private theorem large_evaluation (F : FineFilter I) (p : Polynomial I) (n : Nat)
+    (v : I → Nat) (w : Test I → I → Nat) (matchVars : ∀ i, F.large (fun t => w t i = v i)) :
+    F.large (fun t => p.onGrid n (w t) = p.onGrid n v) := by
+  induction p with
+  | lit x => exact F.always _ (fun _ => rfl)
+  | read i => exact matchVars i
+  | mul a b ha hb =>
+    apply F.up _ (F.both ha hb)
+    rintro t ⟨aa,bb⟩; simp only [Polynomial.onGrid,aa,bb]
+  | imp a b ha hb =>
+    apply F.up _ (F.both ha hb)
+    rintro t ⟨aa,bb⟩; simp only [Polynomial.onGrid,aa,bb]
+
+/-- Every set-indexed system of finite expressions in scalar constants, variables,
+Łukasiewicz product and residual has a simultaneous solution in the dyadic interval.
+A fine filter selects the value of each bounded finite-precision observation.
+The uniform error bounds identify the two sides in the interval quotient. -/
+theorem scalar_solvable : Coefficients.ScalarSolvable scalars := by
+  intro I sys formed
+  let p (i : I) := (Polynomial.represents (formed i)).choose
+  let w (t : Test I) := (tower p t.1 t.2).choose
+  have test (t : Test I) := (tower p t.1 t.2).choose_spec
+  let F := Classical.choice (fineFilter_exists I)
+  have bounded (n : Nat) (i : I) : F.large (fun t => w t n i ≤ scale n) :=
+    F.tail _ ⟨[],n,fun t _ le => ((test t).1 n le).1 i⟩
+  let obs (i : I) (n : Nat) := (F.value_exists _ _ (bounded n i)).choose
+  have bound i n : obs i n ≤ scale n := (F.value_exists _ _ (bounded n i)).choose_spec.1
+  have hit i n : F.large (fun t => w t n i = obs i n) := (F.value_exists _ _ (bounded n i)).choose_spec.2
+  have regular i n : Near (obs i (n+1)) (2*obs i n) 1 := by
+    have step : F.large (fun t => Near (w t (n+1) i) (2*w t n i) 1) :=
+      F.tail _ ⟨[],n+1,fun t _ le => (test t).2 n le i⟩
+    obtain ⟨t,h1,h2,h3⟩ := F.witness (F.both (hit i (n+1)) (F.both (hit i n) step))
+    rwa [h1,h2] at h3
+  let s (i : I) : Approx := ⟨obs i,bound i,1,regular i⟩
+  refine ⟨fun i => point (s i),fun i => ?_⟩
+  have same : point (s i) = point ((p i).eval s) := by
+    apply Quotient.sound (s := Approx.setoid)
+    apply Approx.eqv
+    refine ⟨(p i).cost+1,fun n => ?_⟩
+    rw [Polynomial.eval_level]
+    have equation : F.large (fun t => Near (w t n i) ((p i).onGrid n (w t n)) ((p i).cost+1)) :=
+      F.tail _ ⟨[i],n,fun t sub le => ((test t).1 n le).2 i (sub i (by simp))⟩
+    have evalHit := large_evaluation F (p i) n (fun j => obs j n) (fun t => w t n) (fun j => hit j n)
+    obtain ⟨t,h1,h2,h3⟩ := F.witness (F.both (hit i n) (F.both evalHit equation))
+    rwa [h1,h2] at h3
+  exact same.trans ((Polynomial.represents (formed i)).choose_spec s)
 
 end CK.Dyadic

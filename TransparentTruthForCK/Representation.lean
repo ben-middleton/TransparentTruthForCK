@@ -2,12 +2,6 @@ import TransparentTruthForCK.SentenceValues
 
 namespace CK
 
-structure DistributiveBounds (O : ValueOps K) (le : K → K → Prop) : Prop where
-  sup : ∀ {f a}, le (O.supremum f) a ↔ ∀ i, le (f i) a
-  inf : ∀ {f a}, le a (O.infimum f) ↔ ∀ i, le a (f i)
-  meet_sup : ∀ a f, O.meet a (O.supremum f) = O.supremum (fun i => O.meet a (f i))
-  join_inf : ∀ a f, O.join a (O.infimum f) = O.infimum (fun i => O.join a (f i))
-
 /-- The propositional part of the paper's representation by prime filters. -/
 structure FinitaryRepresentation (O : FinitaryOps K) (le : K → K → Prop) (W : Type) where
   frame : Frame W

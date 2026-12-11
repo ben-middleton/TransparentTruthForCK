@@ -5,8 +5,6 @@ namespace CK
 namespace ResiduatedLattice
 variable (B : ResiduatedLattice L)
 
-def neg (a : L) := B.arrow a B.zero
-
 structure FrameHypotheses : Prop where
   nontrivial : B.one ≠ B.zero
   unitPrime : ∀ a b, B.join a b = B.one → a = B.one ∨ b = B.one

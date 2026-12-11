@@ -27,7 +27,7 @@
 \newcommand{\aseq}{\mathrel{\Rightarrow}}
 \newcommand{\acon}{\mathbin{\multimap}}
 \title{Transparent Truth for CK}
-\author{Ben Middleton \and GPT-6.2-Astra}\date{}
+\author{Ben Middleton \and GPT-6.3-Astra}\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -572,13 +572,8 @@ $\bigvee_n a_n=1$ implies $a_n=1$ for some $n$.
 \end{theorem}
 
 \begin{proof}[Construction of the model in Theorem~\ref{truthmodel}]
-Apply Theorem~\ref{coeffthm}. Let $L$ consist of the values of closed
-sentences, including numeral instances. This is a countable CK algebra.
-For each formula $B(x)$ the join of its instance values in $K$
-belongs to $L$, since it is the value of $\exists x B(x)$.
-It is still the least upper bound in $L$, and the same holds dually
-for the universal. These bounds inherit the distributive laws from $K$. Take its prime-filter frame and topology from
-Lemma~\ref{worldlemma}. Its least world is $g=\{1\}$.
+Apply Lemma~\ref{worldlemma} to the algebra $K$ of
+Theorem~\ref{coeffthm}. Its least world is $g=\{1\}$.
 
 Use the actual numbers and ordinary arithmetic functions. At a world $F$,
 a true numerical equality holds and a false one fails. For the atomic
@@ -615,22 +610,27 @@ assertion about universals. Truth-free arithmetic takes its classical
 value for each assignment, and genuine identity validates substitution
 even in a truth formula.
 
-The individual domain is already $\N$. To make the set of worlds
-countable as well, we restrict the prime-filter frame. Start with $g$
-and one point of each nonempty basic open set. There are only countably
-many such sets because $L$ is countable. At each stage include the star
-of each chosen world. Whenever a chosen world omits a sentence
-conditional, include both worlds on an edge witnessing its failure.
-For each two-edge path among chosen worlds, include an intermediate
-world for the other bracketing, in both directions of the associativity
-law. Repeat for $\omega$ stages. Each stage adds only countably many
-worlds. Their union $Y$, with the restricted relations and the subspace
-topology, is a reduced frame and meets every nonempty open set.
-For each open $O$, density gives $\cl_Y(O\cap Y)=Y\cap\cl O$.
-Apply this to the open union of instance extensions, and dually to the
-union of their complements. Both quantifier operations therefore
-restrict to $Y$. The chosen edges preserve the conditional, so every
-formula retains its extension on $Y$.
+To obtain countably many worlds, start with $g$. At each stage
+include the star of every chosen world and, for every sentence
+conditional it omits, the two worlds on an edge witnessing that
+failure. For each two-edge path among chosen worlds include a middle
+world for the other bracketing, in both directions of associativity.
+Each stage adds only countably many worlds. After $\omega$ stages the
+union $Y$ with the restricted relations is a reduced frame. The chosen
+edges preserve the conditional.
+
+These same edges suffice for the quantifiers. Use the topology with
+basis $\val P\setminus\val Q$ for sentences $P,Q$. In passing to this
+coarser topology the closure of a union of instance extensions cannot
+grow, since its old closure is itself a sentence extension and remains
+closed. Dually the relevant interiors stay fixed. Now every nonempty
+basic open makes $P\to Q$ fail at $g$. The chosen edge $R(g,u,v)$
+has $u\force P$ and $v\nforce Q$. Since $u\ord v$, the point $v$ lies
+in that open. Thus $Y$ is dense. For every open $O$ we have
+$\cl_Y(O\cap Y)=Y\cap\cl O$. Apply this to the union of instance
+extensions and to the union of their complements. Both quantifier
+clauses therefore restrict to $Y$, preserving all formula extensions
+there by induction.
 \end{proof}
 
 \begin{corollary}\label{arithresult}
@@ -668,224 +668,176 @@ Corollary~\ref{arithresult} gives $S\nvdash\bot$, so $S\cup\{C\}\vdash\bot$
 while $S\nvdash (C\to\bot)$.
 
 \section{Constructing the sentence values}\label{semanticsentence}
-Truth ascriptions prevent a direct recursion on formula length.
-Evaluating $T(\bar n)$ can require the value of a sentence that itself
-mentions $T(\bar n)$. We treat the semantic clauses as simultaneous
-equations, with one unknown value for each sentence. The quantifier
-clauses also enter the system. The value of $\exists x B(x)$ must be the
-join of the values assigned to all its numeral instances.
 
-The construction has three steps. First we build an algebra of tables
-in which the equations can be solved even when a right-hand side refers
-back to its own unknown. Next we form families of table values. In a
-family, attaining the unit value in a countable join requires selecting
-a particular summand that attains the unit. This is what the numeral
-witness property demands. Finally we use pairs of family values to
-interpret CK negation and implication while retaining both solvability
-and witnesses.
+A truth atom can refer back to the sentence containing it. We therefore
+solve all the semantic equations at once. The basic idea is to represent
+a value by a possibly infinite tree. Multiplying by the unit adds a node
+without changing the value. With this extra node on every right-hand side,
+each round of substitution determines one more level of every tree.
 
-\subsection*{Solving simultaneous equations with tables}
+We first construct the algebra of these trees. Families of its elements
+will supply distributivity and numeral witnesses. Finally, pairs of
+families will give the involutive negation of CK.
 
-\begin{lemma}[Coefficient tables]\label{coefficienttables}
+\subsection*{Solving equations by unfolding trees}
+
+\begin{lemma}[Coefficients]\label{coefficienttables}
 For each infinite cardinal $\lambda$ there is a nontrivial bounded
-lattice $H_\lambda$ with integral commutative product, residual and
-involution, admitting all bounds of size at most $\lambda$. In
-$H_\lambda$ every set-indexed system with one defining expression
-per unknown has a simultaneous solution for expressions of finite
-depth in these operations and bounds. Additional specified
-coefficients may be used as constants.
+lattice $H_\lambda$ with an integral commutative product, residual and
+involution, admitting all bounds of size at most $\lambda$. Every
+set-indexed system with one defining expression per unknown has a
+simultaneous solution in $H_\lambda$ for expressions of finite depth
+in these operations and bounds, with arbitrary constants.
 \end{lemma}
 \begin{proof}
-A coefficient move is a partial function $\lambda\rightharpoonup\lambda$. Order the set $D_0$
-of moves by extension and write $o$ for the empty move. A continuous
-map of moves is monotone and preserves unions of increasing directed
-families. Tuples of up to $\lambda$ moves are encoded by disjoint
-columns of a partial function, with continuous packing and projections.
-For a tagged move use a separate header cell for its index, with the
-remaining cells encoding its payload. Once a header is present, extensions
-must retain its index. Reading a payload when the header is present
-and returning $o$ while waiting for a header gives a continuous map.
+Use formula trees with a unit $1$, a binary product $A\otimes B$,
+a sum $\bigoplus_{i<\lambda} A_i$, and the dual of each constructor.
+Branches may be infinite. Write $\bar A$ for the tree with every
+constructor exchanged with its dual, so $\overline{\bar A}=A$.
+These trees form a set since the label at each finite path determines
+the tree.
 
-A table $A:D_0\times D_0\longrightarrow[0,1]$ assigns a real
-score to each pair of moves. Extending the first move can only raise
-its score, and extending the second can only lower it. The table
-need not be continuous. To compare $A$ with $B$, suppose we are
-given the first move $a$ for $A$ and the second move $y$ for $B$.
-We write $A\le B$ if continuous maps of $(a,y)$ supply the missing
-moves $x,b$ so that
+\emph{Comparison.} Write $A\le B$ if $\vdash_0\bar A,B$ in the
+following auxiliary calculus. A sequent is a finite multiset of trees.
+Proofs are well-founded. The axioms are $\vdash_0\Gamma,1$ and
+$\vdash_0\Gamma,A,\bar A$. The rules are
 \[
-                        A(a,x)\le B(b,y)\qquad(a,y\in D_0).
+ \frac{\vdash_0\Gamma,A\qquad\vdash_0\Delta,B}
+      {\vdash_0\Gamma,\Delta,A\otimes B}
+ \qquad
+ \frac{\vdash_0\Gamma,\bar A,\bar B}
+      {\vdash_0\Gamma,\overline{A\otimes B}}
 \]
-For $A\le A$, take $x=y$ and $b=a$. To compose comparisons $A\le B$
-and $B\le C$, fix the external inputs $a,z$. The first pair of maps
-returns a $B$-move $b$ as a function of $a,y$, and the second returns
-a $B$-move $y$ as a function of $b,z$. Start the pair $(b,y)$ at
-$(o,o)$, feed the outputs back into the inputs, and take the union
-after $\omega$ iterations. Continuity makes this a fixed pair.
-It varies continuously with $(a,z)$, since each finite iteration
-does and their increasing union does. At this pair both comparisons
-use exactly the same entry $B(b,y)$. Their external outputs therefore
-give $A\le C$. This wiring of the two intermediate moves is the
-feedback used in the $\mathrm{Int}$ construction of Joyal, Street and
-Verity~\cite{jsv}. Identify mutually comparable tables.
-
-Use constant tables for $0,1$. The constant one is the greatest
-element and the constant zero is the least. Their reverse comparison
-would require $1\le0$ in the reals. Put
 \[
- \bar A(x,a)=1-A(a,x),\qquad
- (A\otimes B)((a,b),(x,y))=\max(0,A(a,x)+B(b,y)-1).
+ \frac{\vdash_0\Gamma,A_j}{\vdash_0\Gamma,\bigoplus_i A_i}
+ \qquad
+ \frac{\vdash_0\Gamma,\bar A_i\quad(i<\lambda)}
+      {\vdash_0\Gamma,\overline{\bigoplus_i A_i}} .
 \]
-Swapping the two maps reverses a comparison under the bar. Pairing
-maps for two comparisons gives monotonicity of tensor. Reordering
-and regrouping tuples give symmetry and associativity, and adding or
-discarding the moves of a constant-one factor gives the unit.
-Define $B\to C=\overline{B\otimes\bar C}$. For both comparisons
-$A\otimes B\le C$ and $A\le B\to C$, the external inputs are
-$a,b,z$ and the required outputs are $x,y,c$. The same continuous
-maps work in both directions, because
+Weakening is admissible by carrying extra occurrences up to the axioms.
+The empty sequent has no proof.
+
+\emph{Cut.} We show that proofs of $\vdash_0\Gamma,A$ and
+$\vdash_0\bar A,\Delta$ give a proof of $\vdash_0\Gamma,\Delta$.
+Since $A$ can be infinite, we induct on the proofs. To keep track of
+the two cuts needed for a product, use a finite forest of well-founded
+proof trees. A step replaces one root by its two premises at a product
+or by one chosen premise at any other rule. This process terminates.
+An infinite run would spend infinitely many steps below one root, then
+below one of its retained children, and so give an infinite branch.
+
+An axiom \emph{fits} any forest. A rule fits if one step leaves a
+forest in which its premise fits. For a product split that forest
+between the two premises. For a dual sum allow a separate step for
+each premise. Unused trees and extra steps are allowed. Every proof
+fits its own tree.
+
+Induct on a forest to prove the following claim for any two disjoint
+parts $P,Q$ of it. If the two proofs fit $P$ and $Q$, the cut conclusion
+fits $P\cup Q$. An identity either survives or gives the other proof
+with weakening. If a last rule acts on a different occurrence, cut in
+its premises and reapply the rule. Only one premise of a product
+contains the occurrence. Each premise of a dual sum can use the whole
+other forest. A unit axiom survives unless its unit is cut, and no rule
+introduces the dual of the unit.
+
+When both rules act on the cut occurrence, a sum selects exactly the
+premise $j$ of the dual sum with which to cut. For a product the premises are
 \[
- \max(0,A(a,x)+B(b,y)-1)\le C(c,z)
- \quad\Longleftrightarrow\quad
- A(a,x)\le\min(1,1-B(b,y)+C(c,z)).
+ \vdash_0\Gamma_1,A \qquad \vdash_0\Gamma_2,B
+ \qquad \vdash_0\bar A,\bar B,\Delta .
 \]
-The right side uses the tuple coordinates of the residual up to
-permutation. This proves residuation, and $A\to0$ represents $\bar A$.
+One step in $P$ gives parts $P_1,P_2$ for the first two premises.
+The third still fits $Q$. Cut the first against the third on $A$.
+By induction the result fits $P_1\cup Q$, leaving $P_2$ untouched.
+Cut this result against the second premise on $B$. Both cuts use
+the induction hypothesis for the same smaller forest.
 
-For a nonempty list $(A_i)$ of size at most $\lambda$ its join has positive
-input a tagged move and negative input a tuple $(y_i)$. Its score is
-$A_i(a,y_i)$ if the header specifies a valid index $i$ and its payload
-is $a$. A missing or invalid header scores zero. Injections supply a
-fixed header and project the corresponding challenge. Given comparisons
-$A_i\le B$ for all $i$, use the maps for the indicated branch, putting
-its returned challenge in column $i$. Until a valid header appears
-return empty moves. These maps are continuous, and the score zero
-verifies the comparison when no valid header appears. This proves the
-least-upper-bound property. Define a meet by taking the bar of the
-join of the bars. It selects an instance by the negative header and
-scores one when that header is missing or invalid.
+\emph{The algebra.} Cut makes comparison transitive. Identify $A$ and
+$B$ when $A\le B$ and $B\le A$. The unit is greatest and $0=\bar 1$ is least.
+A comparison $1\le0$ would give $\vdash_0\bar 1,\bar 1$, and two cuts
+with $\vdash_0 1$ would give the empty sequent. The dual reverses order.
+The product rules and cut give
+\[
+ \vdash_0\Gamma,\overline{A\otimes B}
+ \quad\Longleftrightarrow\quad \vdash_0\Gamma,\bar A,\bar B .
+\]
+For the forward direction cut with $\vdash_0\bar A,\bar B,A\otimes B$,
+obtained from two identities. Thus exchange, regrouping and removal of
+$\bar 1$ by cut give commutativity, associativity and the unit law.
+Applying the product rule to two comparisons gives monotonicity.
+The displayed equivalence also gives residuation for
+$A\to B=\overline{A\otimes\bar B}$, hence $A\to0=\bar A$.
+The first sum rule gives $A_j\le\bigoplus_i A_i$ by identity.
+The second compares the sum to any common upper bound. Pad smaller
+joins with $0$ and take duals for meets. Thus all operations respect
+mutual comparison.
 
-It remains to solve the equations. The reason for using a header
-at a join or meet is that even an infinite bound reads at most one
-branch at any fixed pair of moves. Take a real coordinate for each unknown and
-each pair of coefficient moves. The coordinates range over a product
-of copies of $[0,1]$. Choose representative tables for any prescribed
-coefficients. At each fixed pair of moves the right side of an equation
-uses finitely many coordinates, continuously in their real values.
-Indeed product reads two entries, involution reads one, and even a
-$\lambda$-indexed bound consults a single indicated entry or scores an
-endpoint. Finite expression depth gives the assertion for a whole body.
-The tables form a closed subset of this cube, since their order
-conditions are closed inequalities between coordinates. The body map
-preserves these conditions. For example, extending a positive join
-move either leaves its score zero, supplies a valid header for the
-first time, or extends the payload of the same branch. The dual
-observation gives the meet case.
-
-To solve a finite set of the coordinate equations, retain just the
-entries on their left-hand sides. The real values of these entries
-range over a compact convex polytope cut out by the table inequalities
-and the bounds $0,1$. It is nonempty since the all-zero assignment is
-allowed. Any point of the polytope extends to a full collection of
-tables. At an entry $(a,x)$ of an unknown $X$, take the maximum of
-zero and the retained values of $X$ at entries $(b,y)$ with
-$b\subseteq a$ and $x\subseteq y$. This is monotone in the required
-directions and agrees with the prescribed values at retained entries.
-Each coordinate of the extension is continuous in the finite data.
-
-Extend a point of the polytope, evaluate the right-hand sides, then
-restrict to the retained entries. This is a continuous self-map of the
-polytope. Brouwer's theorem gives a fixed point, and its extension
-solves the chosen finite set of equations. In the compact space of
-all monotone tables each coordinate equation defines a closed set.
-We have just shown that every finite intersection of these sets is
-nonempty, so there is a table assignment satisfying all equations at
-once. Its equivalence classes give the required solution in $H_\lambda$.
+\emph{The solution.} Choose trees for the constants and expand each
+right-hand side $F_i$ using the constructors and duality. Starting with
+arbitrary trees, put
+\[
+             X_i^{n+1}=1\otimes F_i(X^n).
+\]
+Agreement through the first $n$ levels of the inputs gives agreement
+through the first $n$ levels of every $F_i$, by induction on expressions.
+The outer product adds one level. Hence all stages from $n$ on agree
+through the first $n$ levels. Taking the stable label at each finite
+path gives trees $X_i=1\otimes F_i(X)$. In the quotient the unit drops
+out, as required.
 \end{proof}
 
 \subsection*{Families of values and numeral witnesses}
 
-The coefficient tables solve the equations. To make the unit
-countably join-prime, we now give each family $A$ a further input
-$u$, with $A(u)$ a value in the coefficient algebra. At a join this
-input must specify a branch. A comparison of two families will use
-one map, called a \emph{response}, to transform any input for the
-first family into an input for the second. We define the permitted
-responses before giving the order and operations on families.
+To witness a join we want an input that selects one summand and
+provides its witness. We call such inputs \emph{moves}. We also need
+a move to be able to specify a function on moves, so that implication
+can transform a witness for its antecedent into one for its consequent.
 
-Unlike the continuous maps on coefficient moves, a response can
-read a countable sequence of tags before returning a tag. We need this
-when distributing a finite join over a countable meet. The same
-response must handle the case in which every entry of the meet selects
-its second disjunct.
-
-Put $\kappa=2^{\aleph_0}$ and $D=\{u:u\text{ is a partial function }
-\kappa\rightharpoonup\kappa\}$. Fix disjoint columns for tuples and
-a header cell for tags. For every nonempty finite or countable index
-set in use, tuples of that arity can be packed and projected, with
-every tuple represented. Write $\langle u,v\rangle$ for a packed pair.
-The tagged input $(i,u)$ has header $i$ and payload $u$.
-Missing cells are allowed, including a missing header.
-
-An element $e\in D$ can itself encode a response. Write $e*u$ for
-its output on $u$. The output is a partial function, so it suffices
-to say how $e$ answers a request for one output cell.
-Fix codes in $\kappa$ for a requested output cell $r$ together with
-a history $h$ of answers of any countable ordinal length. Such a coding
-exists since $\kappa^{\aleph_0}=\kappa$ and $\aleph_1\le\kappa$.
-An instruction in $e$ at $(r,h)$ either returns a symbol or requests
-a cell of $u$. Start with empty history. A request appends the answer
-to the history, and at a limit use the whole preceding history.
-The cell $(e*u)(r)$ contains the returned symbol if there is a
-return at a countable stage. A missing instruction or requested cell,
-or a run with no such return, leaves the output cell missing. This
-defines application on every pair of inputs. Call a map $u\mapsto e*u$
-a response. There is no effectiveness requirement on the instruction
-table $e$.
+Build tokens inductively from tags $[i]$ for $i\in\N$, column entries
+$(i,t)$, and rules $S\Rightarrow t$ with a finite or countable set $S$
+of test tokens and an output token $t$. These are well-founded,
+countably branching trees. Define compatibility recursively.
+Tags must agree. Entries in the same column must have compatible
+contents. Two rules must have compatible outputs if every test of
+one is compatible with every test of the other. All other pairs are
+compatible. A move is a set of pairwise compatible tokens. Let $D$ be
+the set of moves. Put
+\[
+ e*u=\{t:\text{some }(S\Rightarrow t)\in e\text{ has }S\subseteq u\}.
+\]
+The condition on rules makes the output a move. Column $i$ of $u$
+is $u_i=\{t:(i,t)\in u\}$. Pack a tuple by placing each move in its
+own column. In particular $\langle u,v\rangle$ has $u,v$ in columns
+$0,1$. A tagged move has a tag $[i]$ and a payload in column $0$.
 
 \begin{lemma}[Operations on responses]\label{responsemaps}
-Responses include constants, identity and projections. They are closed
-under composition, finite and countable tupling, and branching on a tag.
-They can read a countable list of tags before choosing an output tag.
-Application on paired inputs is a response. For every response $F$
-on paired inputs there is a response $S$ such that
-\[
-                 S(u)*v=F(\langle u,v\rangle)\qquad(u,v\in D).
-\]
+Call $F:D\to D$ a response if it is monotone for inclusion and each
+token of $F(u)$ already belongs to $F(s)$ for some countable $s\subseteq u$.
+The responses are exactly the maps $u\mapsto e*u$. They include application
+on pairs and are closed under composition, countable tupling, branching
+on countably many tags, and currying.
 \end{lemma}
 \begin{proof}
-For a constant, put a return instruction at each of its defined
-cells. To return a projection, request its cell in the corresponding
-column. For a tuple of responses, the requested output cell tells
-which response to run. To branch on a tag, request its header first.
-To read all the tags, request them in order and use the instruction
-at the history of length $\omega$. Any desired rule on completed
-valid tag lists can be used there.
+For a response $F$ take all rules $s\Rightarrow t$ with $s$ a countable
+move and $t\in F(s)$. If two test sets are mutually compatible, their
+union is a move, and monotonicity puts both outputs in its image.
+Thus the rules form a move representing $F$. Conversely one applicable
+rule and its tests suffice to obtain any output token of $e*u$, even
+when both inputs vary.
 
-To compose responses, answer each request of the outer computation by
-running the inner one at the requested cell. For application on an
-input pair $(e,u)$, read the next instruction from the first component
-and answer its request from the second. In either simulation the next
-external request or return is determined by the requested cell and the
-history of external answers. To fill an instruction cell, replay the
-simulation on the recorded answers until one further answer is needed
-or a value is returned. An impossible history can be left
-undefined. A successful simulation uses a countable sum of countable
-numbers of steps, hence finishes at a countable stage. If an internal
-computation required for a return remains undefined, the simulation
-makes no return.
+Constants, identity, projections and tagging satisfy the definition
+directly. For a tuple each output token uses only one component.
+For composition take the union of countably many countable sets of
+tests. The same argument permits choosing a response after reading
+countably many tags. A missing tag gives the empty move, and present
+tags persist under extension.
 
-For $S(u)$, its requested cell $(r,h)$ asks for an instruction
-to be run against $v$. Simulate $F$ at cell $r$ with its first
-component supplied by $u$. Answer the successive requests to the
-second component from the supplied history $h$. When those answers
-are exhausted, output the next request to the second component, or
-the return instruction if the simulation returns. This prescription
-itself reads only $u$ and gives the required response $S$. On an
-actual $v$ the successive replays follow the very same history as
-$F$. A return in either computation gives a return with the same
-symbol in the other, since even countably many successful replays
-use only countably many steps.
+Finally let $S(u)$ be the rules just constructed for the response
+$v\mapsto F(\langle u,v\rangle)$. Then $S(u)*v=F(\langle u,v\rangle)$.
+Membership of a rule $s\Rightarrow t$ in $S(u)$ means
+$t\in F(\langle u,s\rangle)$. This is monotone in $u$ and requires only
+countably many tokens of $u$, so $S$ itself is a response.
 \end{proof}
 
 \paragraph{The distributive lattice of families.}
@@ -902,18 +854,17 @@ order in $H$. Identity and composition give a preorder.
 Write $L$ for the quotient by mutual comparison. Use the constant
 zero and unit families for its endpoints. On representatives set
 \begin{align*}
- (A\otimes B)(\langle u,v\rangle)&=A(u)B(v),\\
+ (A\otimes B)(u)&=A(u_0)B(u_1),\\
  (A\Rightarrow B)(e)&=\bigwedge_{v\in D}
                    \bigl(A(v)\to_H B(e*v)\bigr),\\
  (\bigwedge_i A_i)(u)&=\bigwedge_i A_i(u_i),\\
  (\bigvee_i A_i)(u)&=
- \begin{cases} A_i(v)&u\text{ has a valid header }i\text{ and payload }v,\\
+ \begin{cases} A_i(u_0)&u\text{ has tag }[i]\text{ for a valid index }i,\\
                  0_H&\text{otherwise}.
  \end{cases}
 \end{align*}
-Here $u_i$ denotes the $i$th column. The last two operations allow
-any nonempty finite or countable index set. Pair packing for the first
-line uses a partition of all cells into two columns.
+The last two operations allow any nonempty finite or countable index
+set.
 
 \begin{lemma}[Countable bounds in the algebra of families]\label{responsealgebra}
 $L$ is a nontrivial bounded distributive lattice with an integral
@@ -923,123 +874,102 @@ meet. If a nonempty countable join is the unit, one of its entries
 is the unit.
 \end{lemma}
 \begin{proof}
-Constants give the bounds, and $1_H\nleq0_H$ separates them.
-Projections compare a meet to its factors. Tuple the given responses
-to compare a common lower bound to the meet. Tags give injections
-into a join. To compare a join to a common upper bound, read its tag
-and run the comparison for the chosen branch on the payload. With
-an invalid or missing tag the source score is zero. These are
-the bounding properties on the preorder itself.
+Constant families give distinct bounds. Projections and tupling
+give the two directions of the meet property. Tagging injects each
+summand into a join. To compare a join with a common upper bound,
+read its tag and apply the corresponding comparison to the payload.
+With no valid tag the source value is zero.
 
-Pairing comparisons makes product monotone. Reordering and regrouping
-columns give symmetry and associativity. Adding or dropping a dummy
-input gives the constant unit. If $A\otimes B\preceq C$ via $F$, then
+Pairing comparisons makes product monotone. Reordering, regrouping
+and adjoining a dummy column give the commutative monoid laws. If
+$A\otimes B\preceq C$ via $F$, curry $F$ by Lemma~\ref{responsemaps} to get
 \[
- A(u)B(v)\le C(F(\langle u,v\rangle))=C(S(u)*v)
+ A(u)B(v)\le C(F(\langle u,v\rangle))=C(S(u)*v).
 \]
-for $S$ in Lemma~\ref{responsemaps}. Coefficient residuation and the
-meet over $v$ give $A\preceq B\Rightarrow C$. Conversely, a response
-$S$ witnessing the latter comparison yields the response
-$\langle u,v\rangle\mapsto S(u)*v$ for the former. This adjunction
-also makes the residual independent of the representatives.
+Residuation in $H$ and the meet over $v$ give $A\preceq B\Rightarrow C$.
+Conversely, a response $S$ for this comparison gives
+$w\mapsto S(w_0)*w_1$ for the first. Thus the residual also respects
+mutual comparison.
 
-For $H_0\land\bigvee_i A_i\preceq\bigvee_i(H_0\land A_i)$, read
-the join tag $i$ in the second input. Keep that tag and pair the
-first input with the chosen payload. The scores then agree, and a
-missing or invalid tag on the source gives score zero. For the dual
-law start with a tuple of inputs to $H_0\lor A_i$, one per $i$.
-Read all their tags. If any tag is invalid or missing, the source
-meet is zero. If all are valid and some select $H_0$, choose the
-first such index in the enumeration and return its payload on the
-$H_0$ side of $H_0\lor\bigwedge_i A_i$. The source meet is bounded
-by that score. If all select $A_i$, return the tuple of their
-payloads on the meet side. Its score equals the source score.
-Lemma~\ref{responsemaps} implements this one response, including the
-choice made after countably many queries. The converse inequalities
-are lattice laws.
+For $P\land\bigvee_i A_i\preceq\bigvee_i(P\land A_i)$, keep the tag
+of the second input and pair its payload with the first input, in
+the order $P,A_i$. For $\bigwedge_i(P\lor A_i)\preceq
+P\lor\bigwedge_i A_i$, read all the tags, as allowed by
+Lemma~\ref{responsemaps}. If any selects $P$, use the first such
+payload on the $P$ side. The source meet is bounded by its value.
+Otherwise return the tuple of payloads on the meet side, giving
+equality. In both comparisons a missing or invalid tag makes the
+source zero. The converse inequalities are lattice laws.
 
-Finally, to say that the class of $A$ equals the unit is to say that
-the constant unit family reduces to $A$, since the reverse comparison
-always holds. A response from the unit to $A$, applied to the empty move,
-supplies an input $u$ with $A(u)=1_H$. Conversely the constant
-response returning any such $u$ witnesses that $A$ is the unit.
-A join of score $1_H$ therefore has a valid tag and
-a payload of score $1_H$ in that branch.
+Finally $A=1$ in $L$ iff $A(u)=1_H$ for some $u$. Apply a response
+from the unit to the empty move in one direction and use the constant
+response returning $u$ in the other. At a join such a $u$ must have
+a valid tag and its payload witnesses that summand.
 \end{proof}
 
 \subsection*{Assigning CK values to sentences}
 
 \begin{proof}[Proof of Theorem~\ref{coeffthm}]
-\emph{Solving equations in families.} First consider the bounded lattice $L$ just constructed. Any set of
-simultaneous definitions in its positive operations (bounds, product
-and residual) can be solved when each right side is a finite-depth
-expression using at most countable bounds. In particular the definitions
-may refer back to their own inputs. For each unknown $X$ and $u\in D$
-introduce one coefficient address $X_u$. Expand the family operations
-above at that input. Even the residual gives a coefficient expression
-of depth two, a meet of $|D|$ residuals. The indices $e*v$ in this
-expression are already determined by the two partial functions,
-independently of every unknown coefficient. Thus these are precisely
-the simultaneous equations covered by Lemma~\ref{coefficienttables}.
-Their solution gives the specified equalities of $H$-values at each
-input, hence the required equalities in $L$.
-
-\emph{Adding involutive negation.} A sentence will now receive a
-pair $(a,b)$ of family values. Its negation will receive $(b,a)$.
-Order the first coordinate as in $L$ and the second in reverse, so
-this swap reverses the order. Keep just the \emph{orthogonal} pairs,
-those satisfying $ab=0$. This is the twist-product construction
-\cite[Theorem~3.1]{twist}. Swap the coordinates for negation and put
+\emph{Solving equations in families.} For each unknown $X$ in $L$
+introduce an unknown $X_u$ in $H$ for each $u\in D$. Expand the operations
+on representatives. For example, $X=Y\Rightarrow Z$ becomes
 \[
+ X_e=\bigwedge_{v\in D}(Y_v\to_H Z_{e*v})\qquad(e\in D).
+\]
+The indices $e*v$ depend only on the moves. A join reads a single
+summand or returns zero. Thus finite-depth equations in $L$ expand to
+finite-depth equations in $H$ with bounds of size at most $|D|$.
+Lemma~\ref{coefficienttables} solves them all at once. Passing to
+classes gives a solution in $L$.
+
+\emph{Adding involutive negation.} Use the twist product
+\cite[Theorem~3.1]{twist} of \emph{orthogonal} pairs $(a,b)$ in $L$,
+those with $ab=0$. Reverse the order in the second coordinate and put
+\[
+ \neg(a,b)=(b,a),\qquad
  (a,b)(c,d)=\bigl(ac,(a\Rightarrow d)\land(c\Rightarrow b)\bigr).
 \]
-The new components have product zero, since $ac(a\Rightarrow d)\le cd=0$.
-The negative coordinate of a triple product is the meet of the three
-residuals from two positive coordinates to the remaining negative one.
-This gives associativity by currying. The top $(1,0)$ acts as unit
-because $b\le a\Rightarrow0$. The bottom is $(0,1)$.
-A product is bottom exactly when $a\le d$ and $c\le b$, equivalently
-when the first pair lies below the swap of the second.
-It follows that $xz\le y$ iff $xz\neg y$ is bottom iff
-$z\le\neg(x\neg y)$. Thus $x\to y=\neg(x\neg y)$ is the residual and
-$x\to0=\neg x$. A join of pairs takes the join of the first coordinates
-and the meet of the second. Their product is zero since product preserves
-existing joins and each first coordinate annihilates the common meet.
-Swapping coordinates gives the meet. Both distributive laws now follow
-coordinatewise from Lemma~\ref{responsealgebra}. If a countable join of pairs equals $(1,0)$, its first coordinates
-have join $1$ in $L$. Lemma~\ref{responsealgebra} supplies a summand
-whose first coordinate is $1$. Orthogonality forces its second coordinate
-to be $0$, so that same summand is the unit in the algebra of pairs.
-
-\emph{Imposing the sentence equations.} Introduce two unknowns
-$x_i,y_i$ in $L$ for each closed sentence $i$. For each sentence
-write $(x_i^0,y_i^0)$ for the pair prescribed by its semantic clause,
-expressed in these unknowns. For instance, if $i$ is a conditional,
-use the pair residual on the unknown pairs of its antecedent and
-consequent. An arithmetic atom receives $(1,0)$ or $(0,1)$ according
-to its truth in $\N$. For $T(t)$, evaluate the closed term $t$ in
-$\N$ and copy the unknown pair for the sentence it codes, using $(0,1)$
-if it codes no sentence. For a quantifier, take the pair join or meet
-over its numeral instances.
-
-The equation-solving result applies to unknowns ranging independently
-over $L$, whereas the pairs we need must satisfy $x_i y_i=0$.
-To enforce that condition include one extra meet as follows.
+The result is orthogonal since $ac(a\Rightarrow d)\le cd=0$.
+Currying makes the second coordinate of a triple product the meet
+of the three residuals from two positive coordinates to the remaining
+negative one. This proves associativity. The top $(1,0)$ acts as unit
+since $b\le a\Rightarrow0$. A product is bottom $(0,1)$ exactly when
+$a\le d$ and $c\le b$, equivalently when the first pair lies below
+the swap of the second. Thus
 \[
-             x_i=x_i^0,\qquad y_i=y_i^0\land(x_i\Rightarrow0).
+ xz\le y\iff xz\neg y=0\iff z\le\neg(x\neg y),
 \]
-The first step of the proof gives a simultaneous solution. At that
-solution $y_i\le x_i\Rightarrow0$, so residuation makes every pair
-$(x_i,y_i)$ orthogonal. Each semantic clause takes orthogonal inputs
-to an orthogonal output, as verified above. Hence $x_i^0 y_i^0=0$ and
-$y_i^0\le x_i^0\Rightarrow0=x_i\Rightarrow0$. The extra meet now
-returns $y_i^0$ itself. Thus the solution satisfies exactly the
-semantic equations, including those with cycles through antecedents
-or quantifiers. The classical tables at the endpoints give ordinary
-truth-free arithmetic by syntax induction. At each numeral tuple a
-disquotation biconditional has value one, and its universal closure
-still has value one.
+giving $x\to y=\neg(x\neg y)$ and $x\to0=\neg x$.
 
+A join takes the join of the first coordinates and the meet of the
+second. Each first coordinate annihilates the common meet, so their
+join does too by residuation. Swapping gives the meet. Both distributive
+laws follow coordinatewise. If a countable join is $(1,0)$,
+Lemma~\ref{responsealgebra} gives a summand with first coordinate $1$.
+Orthogonality makes its second coordinate $0$.
+
+\emph{Imposing the sentence equations.} Give each sentence $i$ two
+unknowns $x_i,y_i$ in $L$. Write $(a_i,b_i)$ for the pair prescribed by
+its semantic clause. Give arithmetic atoms their standard endpoint
+values. For $T(t)$ copy the pair for the sentence coded by the value of
+$t$, using $(0,1)$ for a noncode. Quantifiers take the pair bounds over
+numeral instances. For $i=(j\to k)$ the residual above gives
+\[
+ a_i=(x_j\Rightarrow x_k)\land(y_k\Rightarrow y_j),
+ \qquad b_i=x_j y_k .
+\]
+
+To ensure orthogonality solve the following equations in $L$.
+\[
+             x_i=a_i,\qquad y_i=b_i\land(x_i\Rightarrow0).
+\]
+Their depth is at most two since each $b_i$ has depth at most one.
+The extra meet ensures $x_i y_i=0$. Now every clause has orthogonal
+inputs, so its output is orthogonal as well. Hence
+$b_i\le a_i\Rightarrow0=x_i\Rightarrow0$, and the equation for $y_i$
+gives $y_i=b_i$. This recovers all the original clauses, even for
+cyclic references. Truth-free arithmetic is classical by induction
+since all operations restrict to their classical values on the endpoints.
 \end{proof}
 
 \appendix
@@ -1302,10 +1232,6 @@ Journal of Symbolic Logic 71 (2006), 163--187.
 \bibitem{goldblatt} Robert Goldblatt, \emph{Topological Proofs of Some
 Rasiowa--Sikorski Lemmas}, Studia Logica 100 (2012), 175--191.
 \href{https://homepages.ecs.vuw.ac.nz/~rob/papers/rslemma.pdf}{Author's version}.
-\bibitem{jsv} Andr\'e Joyal, Ross Street and Dominic Verity,
-\emph{Traced Monoidal Categories}, Mathematical Proceedings of the
-Cambridge Philosophical Society 119 (1996), 447--468.
-\href{https://doi.org/10.1017/S0305004100074338}{Publisher's article}.
 \bibitem{medvedev} Davide Trotta, Manlio Valenti and Valeria de Paiva,
 \emph{Categorifying Computable Reducibilities}, Logical Methods in
 Computer Science 21(1) (2025), article~15.

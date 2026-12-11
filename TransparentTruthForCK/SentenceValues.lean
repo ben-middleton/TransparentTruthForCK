@@ -1,19 +1,7 @@
+import TransparentTruthForCK.Algebra
 import TransparentTruthForCK.Truth
 
 namespace CK
-
-/-- Propositional operations, independent of the existence of infinite bounds. -/
-structure FinitaryOps (K : Type) where
-  zero : K
-  one : K
-  meet : K → K → K
-  join : K → K → K
-  arrow : K → K → K
-
-/-- Operations used by the simultaneous sentence equations. -/
-structure ValueOps (K : Type) extends FinitaryOps K where
-  infimum : (Nat → K) → K
-  supremum : (Nat → K) → K
 
 /-- An address is a formula with a numerical assignment to all its free variables. -/
 abbrev Address := (n : Nat) × Formula n × Env Nat n

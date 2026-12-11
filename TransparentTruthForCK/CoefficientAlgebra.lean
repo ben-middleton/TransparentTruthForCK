@@ -42,15 +42,11 @@ theorem separated (N : Indices Nat K) (nz : ¬ V.le V.one V.zero) :
 
 variable (N : Indices Nat K) (E : Indices ResponseDomain.Move K)
 
-noncomputable def moveInf : ResponseDomain.MoveInf (presentation V N).algebra where
-  op := (presentation V N).many (inf V E)
-  glb := by
-    intro a f
-    let P := presentation V N
-    change P.order a (P.embed (inf V E (fun i => P.rep (f i)))) ↔ ∀ i, P.order a (f i)
-    rw [← P.mk_rep a]
-    change Below V (P.rep a) (inf V E _) ↔ _
-    rw [inf_glb]; exact forall_congr' fun i => by rw [P.mk_rep]; exact (P.order_rep _ _).symm
+noncomputable def indexed : IndexedAlgebra K (presentation V N).Carrier :=
+  .ofPreAlgebra (presentation V N) (inf V) (sup V) (inf_glb V) (sup_lub V)
+
+noncomputable def moveInf : ResponseDomain.MoveInf (presentation V N).algebra :=
+  (indexed V N).moveInf E
 
 theorem moveInf_mk (f : ResponseDomain.Move → Table K S) :
     (moveInf V N E).op (fun i => (presentation V N).embed (f i)) =
@@ -60,10 +56,5 @@ theorem moveInf_mk (f : ResponseDomain.Move → Table K S) :
   exact (inf_glb V E q _).mpr fun i => trans V (projection_inf V E p i) (pq i)
 
 end Table
-
-abbrev Label := Sum Nat ResponseDomain.Move
-
-def numberIndices : Indices Nat Label := ⟨Sum.inl,fun eq => Sum.inl.inj eq⟩
-def moveIndices : Indices ResponseDomain.Move Label := ⟨Sum.inr,fun eq => Sum.inr.inj eq⟩
 
 end CK.Coefficients

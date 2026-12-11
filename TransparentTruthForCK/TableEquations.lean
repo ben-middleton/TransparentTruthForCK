@@ -70,19 +70,6 @@ theorem lift_binary {I : Type} {f g : (I → (presentation V N).Carrier) → (pr
       · simpa only [sup,h,ResponseDomain.either,if_pos rfl] using hr (Move.project .payload a) (Move.project (.column (N.key 0)) x)
       · next i => simpa only [sup,h,ResponseDomain.either,Nat.succ_ne_zero,if_false] using ht (Move.project .payload a) (Move.project (.column (N.key (i+1))) x)
 
-private theorem lift_coefficient_expression {d : Nat}
-    {f : (I → (presentation V N).Carrier) → (presentation V N).Carrier}
-    (form : ResponseDomain.CoefficientExpression (presentation V N).algebra (moveInf V N E) I d f) :
-    Lifts V N f := by
-  let P := presentation V N
-  induction form with
-  | lit x => exact ⟨fun _ => P.rep x,fun _ _ => .lit _,fun _ => P.mk_rep x⟩
-  | read i => exact ⟨fun s a x => s (i,a,x),fun a x => .read (i,a,x),fun _ => rfl⟩
-  | pad _ ih => exact ih
-  | bin op _ _ ih ik => exact lift_binary V N op ih ik
-  | inf _ _ ih => exact lift_infimum V N N P.many_inf ih
-  | wide _ _ ih => exact lift_infimum V N E (moveInf_mk V N E) ih
-
 theorem solve_lifted (h : ScalarSolvable V)
     (f : I → (I → (presentation V N).Carrier) → (presentation V N).Carrier)
     (lifted : ∀ i, Lifts V N (f i)) : ∃ s, ∀ i, s i = f i s := by
@@ -92,10 +79,61 @@ theorem solve_lifted (h : ScalarSolvable V)
   have eq : (fun a x => s (i,a,x)) = (lifted i).choose s := funext fun a => funext fun x => sol (i,a,x)
   exact (congrArg (presentation V N).embed eq).trans ((lifted i).choose_spec.2 s)
 
+theorem indexed_solvable (h : ScalarSolvable V) (f : I → (I → (presentation V N).Carrier) → (presentation V N).Carrier)
+    (formed : ∀ i, IndexedAlgebra.Expression (indexed V N) I (f i)) : ∃ s, ∀ i, s i = f i s := by
+  apply solve_lifted V N h
+  intro i
+  let P := presentation V N
+  have lift {g} (form : IndexedAlgebra.Expression (indexed V N) I g) : Lifts V N g := by
+    induction form with
+    | lit x => exact ⟨fun _ => P.rep x,fun _ _ => .lit _,fun _ => P.mk_rep x⟩
+    | read i => exact ⟨fun s a x => s (i,a,x),fun a x => .read (i,a,x),fun _ => rfl⟩
+    | bin op _ _ l r => exact lift_binary V N op l r
+    | inf e fs _ ih =>
+      apply lift_infimum V N e _ ih
+      exact P.many_mk _ (fun {p q} pq => (inf_glb V e q _).mpr fun j => trans V (projection_inf V e p j) (pq j))
+    | sup e fs _ ih =>
+      let row j := (ih j).choose
+      refine ⟨fun s => sup V e (fun j => row j s),?_,?_⟩
+      · intro a x
+        cases eq : e.read a with
+        | none => simp only [sup,eq]; exact .lit _
+        | some j => simp only [sup,eq]; exact (ih j).choose_spec.1 _ _
+      · intro s
+        have commutes := P.many_mk (sup V e) (fun {p q} pq =>
+          (sup_lub V e p _).mpr fun j => trans V (pq j) (injection V e q j)) (fun j => row j s)
+        exact commutes.symm.trans (congrArg ((indexed V N).sup e) (funext fun j => (ih j).choose_spec.2 s))
+  exact lift (formed i)
+
+private def flip (a : Table K S) : Table K S := fun x y => V.imp (a y x) V.zero
+
+theorem negate_embed (a : Table K S) :
+    (presentation V N).algebra.neg ((presentation V N).embed a) = (presentation V N).embed (flip V a) := by
+  let P := presentation V N
+  change P.binary P.arrow (P.embed a) (P.embed P.zero) = _
+  rw [P.binary_arrow]
+  apply P.mk_eq.mpr
+  constructor
+  · refine ⟨⟨fun _ y => Move.pair y Move.empty,fun x _ => Move.project .left x,
+      Move.combine Move.pair_mono Move.second_mono (Move.const_mono _),Move.projection _ Move.first_mono,?_⟩⟩
+    intro a y; simp only [presentation,arrow,flip,Move.left_pair]; exact V.refl _
+  · refine ⟨⟨fun _ y => Move.project .left y,fun x _ => Move.pair x Move.empty,
+      Move.projection _ Move.second_mono,Move.combine Move.pair_mono Move.first_mono (Move.const_mono _),?_⟩⟩
+    intro a y; simp only [presentation,arrow,flip,Move.left_pair]; exact V.refl _
+
+theorem negate_involutive (invol : ∀ x, V.imp (V.imp x V.zero) V.zero = x) :
+    ∀ a, (presentation V N).algebra.neg ((presentation V N).algebra.neg a) = a := by
+  rintro ⟨a⟩
+  let P := presentation V N
+  change P.algebra.neg (P.algebra.neg (P.embed a)) = P.embed a
+  rw [negate_embed,negate_embed]
+  exact congrArg P.embed (funext fun x => funext fun y => invol (a x y))
+
 theorem solvable_at_depths (h : ScalarSolvable V) (I : Type) (depths : I → Nat)
     (f : I → (I → (presentation V N).Carrier) → (presentation V N).Carrier)
     (formed : ∀ i, ResponseDomain.CoefficientExpression (presentation V N).algebra (moveInf V N E) I (depths i) (f i)) :
-    ∃ s, ∀ i, s i = f i s := solve_lifted V N h f (fun i => lift_coefficient_expression V N E (formed i))
+    ∃ s, ∀ i, s i = f i s :=
+  indexed_solvable V N h f (fun i => (indexed V N).expression N E (formed i))
 
 theorem solvable (h : ScalarSolvable V) :
     ResponseDomain.CoefficientSolvable (presentation V N).algebra (moveInf V N E) :=

@@ -1,4 +1,5 @@
-import TransparentTruthForCK.StandardModel
+import TransparentTruthForCK.FamilyEquations
+import TransparentTruthForCK.CoefficientTheorem
 
 namespace CK
 
@@ -54,45 +55,34 @@ structure ResponseAlgebra where
 
 open Coefficients ResponseDomain in
 theorem response_algebra : Nonempty ResponseAlgebra := by
-  let H := (Table.presentation Dyadic.scalars numberIndices).algebra
-  let J := Table.moveInf Dyadic.scalars numberIndices moveIndices
-  let B := familyAlgebra H J
-  have nz := Table.separated Dyadic.scalars numberIndices Dyadic.nontrivial
-  exact ⟨⟨_,B,FamilyValue.nontrivial H J nz,FamilyValue.bounds H J,FamilyValue.prime H J nz,
-    fun _ => family_solvable_at_depths H J (Table.solvable_at_depths _ _ _ Dyadic.scalar_solvable)⟩⟩
+  obtain ⟨H,C,nz,_,solve⟩ := coefficient_tables numberIndices
+  let B := C.base
+  let J := C.moveInf moveIndices
+  refine ⟨⟨_,familyAlgebra B J,FamilyValue.nontrivial B J nz,FamilyValue.bounds B J,
+    FamilyValue.prime B J nz,fun _ => family_solvable_at_depths B J ?_⟩⟩
+  exact fun I _ f h => solve I f (fun i => C.expression numberIndices moveIndices (h i))
 
-open Coefficients ResponseDomain in
+theorem ResponseAlgebra.solvable (P : ResponseAlgebra) : P.algebra.Solvable :=
+  fun I d => P.solve I (fun _ => d)
+
 theorem transparent_sentence_values : Nonempty TransparentValues := by
   obtain ⟨P⟩ := response_algebra
   let B := P.algebra
-  have nontrivial := P.nontrivial
-  have bp := P.prime
   let K := B.twistAlgebra
+  have laws := B.twist_frame_laws P.nontrivial P.bounds P.prime
   have bounds := B.twist_bounds P.bounds
-  have prime := B.prime_unit bp
-  have laws : K.FrameHypotheses :=
-    ⟨fun eq => nontrivial (congrArg (fun p : B.Pair => p.val.1) eq),
-      K.binary_prime prime,
-      fun a => by change B.twistAlgebra.neg (B.twistAlgebra.neg a) = a; rw [B.twist_neg,B.twist_neg]; rfl,
-      K.binary_distrib bounds⟩
   let base : Nat → List Nat → B.Pair := fun _ _ => K.zero
-  obtain ⟨table,sol⟩ := B.sentence_solution base
-    (fun I d => P.solve I (fun _ => d))
+  obtain ⟨table,sol⟩ := B.sentence_solution base P.solvable
   let F := ResiduatedLattice.PrimeFilter.representation laws
   let R := F.toRepresentation bounds
   let M := R.model base table sol
   have ar := R.standard base table sol
-  have same (x y : B.Pair) (h : R.ext x = R.ext y) : x = y := by
-    apply K.antisymm
-    · apply (F.order _ _).mp
-      change Sub (R.ext x) (R.ext y)
-      rw [h]; exact fun _ => id
-    · apply (F.order _ _).mp
-      change Sub (R.ext y) (R.ext x)
-      rw [h]; exact fun _ => id
+  have same (x y : B.Pair) (h : R.ext x = R.ext y) : x = y :=
+    K.antisymm ((F.order x y).mp (show Sub (R.ext x) (R.ext y) from fun _ v => h ▸ v))
+      ((F.order y x).mp (show Sub (R.ext y) (R.ext x) from fun _ v => h ▸ v))
   have truth {n : Nat} (a : Formula n) (ρ : Env Nat n) : M.value a ρ = R.ext (table (address a ρ)) :=
     R.truth_lemma base table sol a ρ
-  refine ⟨⟨_,K,laws,bounds,prime,table,sol,?_,?_⟩⟩
+  refine ⟨⟨_,K,laws,bounds,B.prime_unit P.prime,table,sol,?_,?_⟩⟩
   · intro n a k ρ
     apply same
     rw [← truth,← truth]

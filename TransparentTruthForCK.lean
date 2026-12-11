@@ -2,5 +2,6 @@ import TransparentTruthForCK.PropositionalAlgebras
 import TransparentTruthForCK.ClassicalIdentity
 import TransparentTruthForCK.PointwiseRefutation
 import TransparentTruthForCK.CurrySentence
-import TransparentTruthForCK.CoefficientTheorem
-import TransparentTruthForCK.TransparentValues
+import TransparentTruthForCK.StandardModel
+-- Keep the independent scalar and table results available to library users.
+import TransparentTruthForCK.GridEquations

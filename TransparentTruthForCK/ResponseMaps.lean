@@ -69,16 +69,6 @@ theorem responds_app {f g : Move → Move} (hf : Responds f) (hg : Responds g) :
   obtain ⟨d,da,sd,bd,cd⟩ := two_observations ba ca sb sc
   exact ⟨d,da,sd,p,rs,hf.1 bd _ hb,fun i hi => hg.1 cd _ (hc i hi)⟩
 
-private theorem small_project (i : Nat) {a : Move} (sm : Small a) : Small (project i a) := by
-  obtain ⟨f,h⟩ := sm
-  let payload : Token → Token
-    | .column _ t => t
-    | _ => .header 0
-  refine ⟨fun k => payload (f k),?_⟩
-  intro t ht
-  obtain ⟨j,eq⟩ := h _ ht
-  exact ⟨j,congrArg payload eq⟩
-
 private theorem section_responds {f : Move → Move} (hf : Responds f) (u : Move) :
     Responds (fun v => f (pair u v)) :=
   responds_comp (responds_pair (responds_const u) responds_id) hf
@@ -90,30 +80,23 @@ def curry (f : Move → Move) (hf : Responds f) (u : Move) :=
     app (curry f hf u) v = f (pair u v) := app_program (section_responds hf u) v
 
 theorem responds_curry {f : Move → Move} (hf : Responds f) : Responds (curry f hf) := by
+  -- For each rule, hold its test input fixed and vary the first argument.
+  have left (v : Move) : Responds (fun u => f (pair u v)) :=
+    responds_comp (responds_pair responds_id (responds_const v)) hf
   constructor
   · intro a b incl t ht
     cases t with
     | header | column => contradiction
-    | rule mask rs t =>
+    | rule _ _ _ =>
       obtain ⟨valid,out⟩ := ht
-      exact ⟨valid,hf.1 ((responds_pair responds_id (responds_const _)).1 incl) _ out⟩
+      exact ⟨valid,(left _).1 incl _ out⟩
   · intro a t ht
     cases t with
     | header | column => contradiction
-    | rule mask rs t =>
+    | rule _ _ _ =>
       obtain ⟨valid,out⟩ := ht
-      obtain ⟨w,wle,sw,result⟩ := hf.2 _ _ out
-      have sub : Included (project 0 w) a := by
-        intro tok mem; exact wle (.column 0 tok) mem
-      refine ⟨project 0 w,sub,small_project 0 sw,valid,hf.1 ?_ _ result⟩
-      intro tok mem
-      have big := wle tok mem
-      cases tok with
-      | header | rule => contradiction
-      | column j tok =>
-        by_cases h : j = 0
-        · subst j; exact mem
-        · simpa only [pair,tuple,h,if_false] using big
+      obtain ⟨b,ba,sb,result⟩ := (left _).2 a _ out
+      exact ⟨b,ba,sb,valid,result⟩
 
 theorem unique_header (a : Move) {i j : Nat} (hi : a.has (.header i)) (hj : a.has (.header j)) :
     i = j := a.coherent _ hi _ hj

@@ -1,17 +1,9 @@
-import TransparentTruthForCK.Twist
+import TransparentTruthForCK.Algebra
 import TransparentTruthForCK.Maximal
 
 namespace CK
 namespace ResiduatedLattice
 variable (B : ResiduatedLattice L)
-theorem meet_left (a b : L) : B.le (B.meet a b) a := (B.glb.mp (B.refl _)).1
-theorem meet_right (a b : L) : B.le (B.meet a b) b := (B.glb.mp (B.refl _)).2
-theorem join_left (a b : L) : B.le a (B.join a b) := (B.lub.mp (B.refl _)).1
-theorem join_right (a b : L) : B.le b (B.join a b) := (B.lub.mp (B.refl _)).2
-theorem meet_mono {a b c d : L} (ac : B.le a c) (bd : B.le b d) :
-    B.le (B.meet a b) (B.meet c d) := B.glb.mpr
-  ⟨B.trans (B.meet_left _ _) ac,B.trans (B.meet_right _ _) bd⟩
-
 structure Filter (S : Region L) : Prop where
   unit : S B.one
   up : ∀ {a b}, B.le a b → S a → S b

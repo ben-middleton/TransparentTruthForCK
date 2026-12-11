@@ -3,15 +3,6 @@ import TransparentTruthForCK.Twist
 namespace CK
 namespace PositiveAlgebra
 
-inductive BinaryOp where | meet | join | tensor | arrow
-
-def BinaryOp.apply (op : BinaryOp) (B : PositiveAlgebra L) : L → L → L :=
-  match op with
-  | .meet => B.meet
-  | .join => B.join
-  | .tensor => B.tensor
-  | .arrow => B.arrow
-
 /-- Uniform finite depth is explicit even at a countably branching node. -/
 inductive Expression (B : PositiveAlgebra L) (I : Type) : Nat → ((I → L) → L) → Prop where
   | lit (a : L) : Expression B I d (fun _ => a)
@@ -36,9 +27,10 @@ private def rows (s : Address × Bool → L) (a : Address) : L × L :=
 private noncomputable def proposed (a : Address) (s : Address × Bool → L) :=
   B.pairOps.body (fun p ts => (base p ts).val) (rows s) a
 
-private theorem proposed_expression (a : Address) (d : Nat) :
-    Expression B _ (d+2) (fun s => (proposed B base a s).1) ∧
-    Expression B _ (d+2) (fun s => (proposed B base a s).2) := by
+-- Only the positive coordinate of implication needs two layers.
+private theorem proposed_expression (a : Address) :
+    Expression B _ 2 (fun s => (proposed B base a s).1) ∧
+    Expression B _ 1 (fun s => (proposed B base a s).2) := by
   classical
   obtain ⟨n,A,ρ⟩ := a
   unfold proposed
@@ -69,10 +61,10 @@ private noncomputable def system (i : Address × Bool) (s : Address × Bool → 
   | false => (proposed B base i.1 s).1
   | true => B.meet (proposed B base i.1 s).2 (B.arrow (s (i.1,false)) B.zero)
 
-private theorem system_expression (i : Address × Bool) : Expression B _ 3 (system B base i) := by
+private theorem system_expression (i : Address × Bool) : Expression B _ 2 (system B base i) := by
   obtain ⟨a,pos | neg⟩ := i
-  · exact (proposed_expression B base a 1).1
-  · exact .bin .meet (proposed_expression B base a 0).2 (.bin .arrow (.read _) (.lit _))
+  · exact (proposed_expression B base a).1
+  · exact .bin .meet (proposed_expression B base a).2 (.bin .arrow (.read _) (.lit _))
 
 private theorem body_val (f : Address → B.Pair) (a : Address) :
     (B.twist.body base f a).val =
@@ -83,10 +75,10 @@ private theorem body_val (f : Address → B.Pair) (a : Address) :
   · simp only [ValueOps.body]; split <;> rfl
   · simp only [ValueOps.body,lookup]; split <;> rfl
 
-/-- A solution of a finite-depth positive system yields all the orthogonal sentence
+/-- A solution of a depth-two positive system yields all the orthogonal sentence
 values simultaneously, including references in conditional antecedents and quantifiers. -/
 theorem sentence_solution (solve : B.Solvable) : ∃ f, B.twist.Solves base f := by
-  obtain ⟨s,hs⟩ := solve _ 3 (system B base) (system_expression B base)
+  obtain ⟨s,hs⟩ := solve _ 2 (system B base) (system_expression B base)
   have good (a : Address) : B.Orth (rows s a) := by
     apply B.resid.mpr
     change B.le (s (a,true)) _

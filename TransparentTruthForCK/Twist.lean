@@ -2,28 +2,6 @@ import TransparentTruthForCK.SentenceValues
 
 namespace CK
 
-/-- An integral commutative residuated lattice. -/
-structure ResiduatedLattice (L : Type) extends FinitaryOps L where
-  tensor : L → L → L
-  le : L → L → Prop
-  refl : ∀ a, le a a
-  trans : ∀ {a b c}, le a b → le b c → le a c
-  antisymm : ∀ {a b}, le a b → le b a → a = b
-  least : ∀ a, le zero a
-  greatest : ∀ a, le a one
-  comm : ∀ a b, tensor a b = tensor b a
-  unit : ∀ a, tensor one a = a
-  assoc : ∀ a b c, tensor (tensor a b) c = tensor a (tensor b c)
-  mono : ∀ {a b c d}, le a b → le c d → le (tensor a c) (tensor b d)
-  resid : ∀ {a b c}, le (tensor a b) c ↔ le b (arrow a c)
-  glb : ∀ {a b c}, le c (meet a b) ↔ le c a ∧ le c b
-  lub : ∀ {a b c}, le (join a b) c ↔ le a c ∧ le b c
-
-/-- The countable bounds used by the orthogonal-pair construction. -/
-structure PositiveAlgebra (L : Type) extends ValueOps L, ResiduatedLattice L where
-  countableGlb : ∀ {a f}, le a (infimum f) ↔ ∀ k, le a (f k)
-  countableLub : ∀ {a f}, le (supremum f) a ↔ ∀ k, le (f k) a
-
 namespace PositiveAlgebra
 variable (B : PositiveAlgebra L)
 def Orth (p : L × L) := B.le (B.tensor p.1 p.2) B.zero

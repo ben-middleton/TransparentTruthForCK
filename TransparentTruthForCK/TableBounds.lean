@@ -1,10 +1,7 @@
+import TransparentTruthForCK.CoefficientSignature
 import TransparentTruthForCK.TableOrder
 
 namespace CK.Coefficients
-
-structure Indices (I K : Type) where
-  key : I → K
-  injective : ∀ {i j}, key i = key j → i = j
 
 namespace Indices
 open Move

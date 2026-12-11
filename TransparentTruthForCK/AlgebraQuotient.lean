@@ -1,4 +1,4 @@
-import TransparentTruthForCK.Twist
+import TransparentTruthForCK.Algebra
 
 namespace CK
 

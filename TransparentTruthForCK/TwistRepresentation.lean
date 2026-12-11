@@ -123,6 +123,15 @@ theorem binary_prime (prime : ∀ f, B.supremum f = B.one → ∃ k, f k = B.one
   · exact Or.inl hk
   · exact Or.inr hk
 
+theorem twist_frame_laws (nontrivial : B.one ≠ B.zero)
+    (D : DistributiveBounds B.toValueOps B.le)
+    (prime : ∀ f, B.supremum f = B.one → ∃ k, f k = B.one) :
+    B.twistAlgebra.FrameHypotheses :=
+  ⟨fun eq => nontrivial (congrArg (fun p : B.Pair => p.val.1) eq),
+   B.twistAlgebra.binary_prime (B.prime_unit prime),
+   fun a => by rw [B.twist_neg,B.twist_neg]; rfl,
+   B.twistAlgebra.binary_distrib (B.twist_bounds D)⟩
+
 /-- Construct all worlds, edges, neighborhoods and the truth interpretation
 from the positive algebra of families used in the paper. -/
 theorem standard_model (nontrivial : B.one ≠ B.zero) (solve : B.Solvable)
@@ -131,12 +140,7 @@ theorem standard_model (nontrivial : B.one ≠ B.zero) (solve : B.Solvable)
     (base : Nat → List Nat → B.Pair) :
     ∃ M : Model Nat B.twistAlgebra.PrimeFilter, StandardArithmetic M ∧ Transparent M ∧
       RootWitnesses M ∧ ∀ k, (¬ ∃ A : Sentence, Coding.code A = k) → M.tr k = empty := by
-  let K := B.twistAlgebra
-  have H : K.FrameHypotheses :=
-    ⟨fun eq => nontrivial (congrArg (fun p : B.Pair => p.val.1) eq),
-     K.binary_prime (B.prime_unit prime),
-     fun a => by change B.twistAlgebra.neg (B.twistAlgebra.neg a) = a; rw [B.twist_neg,B.twist_neg]; rfl,
-     K.binary_distrib (B.twist_bounds D)⟩
+  have H := B.twist_frame_laws nontrivial D prime
   exact B.standard_model_of_representation base solve prime
     ((ResiduatedLattice.PrimeFilter.representation H).toRepresentation (B.twist_bounds D))
 

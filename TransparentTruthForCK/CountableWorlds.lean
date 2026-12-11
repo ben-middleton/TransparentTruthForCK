@@ -16,14 +16,12 @@ inductive Name where
   | star : Name → Name
   | middle : Name → Name → Name → Name → Name
   | counter : Bool → Name → Sentence → Sentence → Name
-  | near : Bool → Sentence → Sentence → Formula 1 → Name
 
 private def encode : Name → Nat
   | .root => Coding.pair 0 0
   | .star a => Coding.pair 1 (encode a)
   | .middle a b c w => Coding.pair 2 (Coding.pair (encode a) (Coding.pair (encode b) (Coding.pair (encode c) (encode w))))
   | .counter side w a b => Coding.pair 3 (Coding.pair side.toNat (Coding.pair (encode w) (Coding.pair (Coding.code a) (Coding.code b))))
-  | .near side p q a => Coding.pair 4 (Coding.pair side.toNat (Coding.pair (Coding.code p) (Coding.pair (Coding.code q) (Coding.code a))))
 
 private theorem encode_eq (a b : Name) : encode a = encode b ↔ a = b := by
   have bit (u v : Bool) : u.toNat = v.toNat ↔ u = v := by cases u <;> cases v <;> decide
@@ -35,9 +33,6 @@ private def basic (p q : Sentence) : Region W := fun w => M.value p emptyEnv w �
 private def counterTest (w : W) (A B : Sentence) (uv : W × W) :=
   M.frame.edge w uv.1 uv.2 ∧ M.value A emptyEnv uv.1 ∧ ¬ M.value B emptyEnv uv.2
 
-private def nearTest (pos : Bool) (p q : Sentence) (A : Formula 1) (w : W) :=
-  basic M p q w ∧ ∃ d, if pos then M.value A (extend d emptyEnv) w else ¬ M.value A (extend d emptyEnv) w
-
 private noncomputable def world (M : Model Nat W) : Name → W
   | .root => M.frame.g
   | .star a => M.frame.star (world M a)
@@ -46,7 +41,6 @@ private noncomputable def world (M : Model Nat W) : Name → W
   | .counter side w a b =>
     let uv : W × W := pick (M.frame.g,M.frame.g) (counterTest M (world M w) a b)
     if side then uv.2 else uv.1
-  | .near pos p q a => pick M.frame.g (nearTest M pos p q a)
 
 def World := { w : W // ∃ name, world M name = w }
 
@@ -105,12 +99,6 @@ def topology : Topology (World M) := Topology.ofBasis
     exact ⟨(p.conj a,q.disj b),⟨⟨hp,ha⟩,fun h => h.elim hq hb⟩,
       fun _ ⟨⟨x,y⟩,no⟩ => ⟨⟨x,fun u => no (Or.inl u)⟩,y,fun v => no (Or.inr v)⟩⟩)
 
-private theorem closed_instance (S : StandardArithmetic M) (A : Formula (n+1)) (ρ : Env Nat n) :
-    ∃ B : Formula 1, ∀ d, M.value B (extend d emptyEnv) = M.value A (extend d ρ) := by
-  refine ⟨A.subst (Term.liftSubst (fun i => Term.numeral (ρ i))),?_⟩
-  intro d
-  simp only [Model.value,eval_subst,Term.eval_lift,S.operations,Term.eval_numeral]
-
 private theorem open_pull (S : StandardArithmetic M) (A : Formula n) (ρ : Env Nat n) :
     (topology M).IsOpen (pull M (M.value A ρ)) := by
   intro w h
@@ -140,14 +128,13 @@ private theorem counterexample (S : StandardArithmetic M) (A B : Formula n) (ρ 
   · have av := choice.2.1; rwa [S.value_close] at av
   · have bv := choice.2.2; rwa [S.value_close] at bv
 
-private theorem near_instance (S : StandardArithmetic M) (pos : Bool) (p q : Sentence)
-    (A : Formula (n+1)) (ρ : Env Nat n)
-    (h : ∃ w, basic M p q w ∧ ∃ d, if pos then M.value A (extend d ρ) w else ¬ M.value A (extend d ρ) w) :
-    ∃ w : World M, basic M p q w.val ∧ ∃ d, if pos then M.value A (extend d ρ) w.val else ¬ M.value A (extend d ρ) w.val := by
-  obtain ⟨a,agrees⟩ := closed_instance M S A ρ
-  have ex : ∃ w, nearTest M pos p q a w := by simpa only [nearTest,agrees] using h
-  refine ⟨named M (.near pos p q a),?_⟩
-  simpa only [nearTest,agrees] using picked M.frame.g ex
+/-- Counterexamples at the root already meet every nonempty basic open.
+For an edge from the root, persistence carries p to the world omitting q. -/
+private theorem dense (S : StandardArithmetic M) {p q : Sentence} {w : W} (h : basic M p q w) :
+    ∃ v : World M, basic M p q v.val := by
+  obtain ⟨u,v,e,pu,qv⟩ := counterexample M S p q emptyEnv (named M .root)
+    (fun impl => h.2 (impl w w (M.frame.root_edge w) h.1))
+  exact ⟨v,M.up p _ (M.frame.unit.mp e) pu,qv⟩
 
 private theorem pull_all (S : StandardArithmetic M) (A : Formula (n+1)) (ρ : Env Nat n) :
     allRegion (topology M) (fun d => pull M (M.value A (extend d ρ))) = pull M (M.value (.all A) ρ) := by
@@ -157,8 +144,10 @@ private theorem pull_all (S : StandardArithmetic M) (A : Formula (n+1)) (ρ : En
     obtain ⟨⟨p,q⟩,bw,bu⟩ := op w uw
     refine ⟨basic M p q,old_open M p q,bw,?_⟩
     intro v bv d; apply Classical.byContradiction; intro bad
-    obtain ⟨t,bt,k,hk⟩ := near_instance M S false p q A ρ ⟨v,bv,d,bad⟩
-    exact hk (sub t (bu t bt) k)
+    have same (w : W) := Iff.of_eq (congrFun (S.value_close A (extend d ρ)) w)
+    obtain ⟨t,pt,no⟩ := dense M S (p := p) (q := q.disj (A.close (extend d ρ))) (w := v)
+      ⟨bv.1,fun h => h.elim bv.2 (fun u => bad ((same v).mp u))⟩
+    exact no (.inr ((same t.val).mpr (sub t (bu t ⟨pt,fun h => no (.inl h)⟩) d)))
   · apply (topology M).sub_interior (open_pull M S (.all A) ρ)
     intro v h; exact M.topology.interior_sub _ v.val h
 
@@ -170,9 +159,11 @@ private theorem pull_ex (S : StandardArithmetic M) (A : Formula (n+1)) (ρ : Env
     intro v h; exact M.topology.sub_closure _ v.val h
   · intro h U op uw
     obtain ⟨⟨p,q⟩,bw,bu⟩ := op w uw
-    have ex := h (basic M p q) (old_open M p q) bw
-    obtain ⟨t,bt,k,hk⟩ := near_instance M S true p q A ρ ex
-    exact ⟨t,bu t bt,k,hk⟩
+    obtain ⟨v,bv,d,hd⟩ := h (basic M p q) (old_open M p q) bw
+    have same (w : W) := Iff.of_eq (congrFun (S.value_close A (extend d ρ)) w)
+    obtain ⟨t,⟨pt,ht⟩,qt⟩ := dense M S (p := p.conj (A.close (extend d ρ))) (q := q) (w := v)
+      ⟨⟨bv.1,(same v).mpr hd⟩,bv.2⟩
+    exact ⟨t,bu t ⟨pt,qt⟩,d,(same t.val).mp ht⟩
 
 private def interpretation : Interpretation Nat (World M) where
   arith := M.arith

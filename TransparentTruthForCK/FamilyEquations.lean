@@ -1,3 +1,4 @@
+import TransparentTruthForCK.CoefficientSignature
 import TransparentTruthForCK.FamilyAlgebra
 import TransparentTruthForCK.Main
 
@@ -50,14 +51,13 @@ private theorem lift_expression {B : PositiveAlgebra H} {J : MoveInf B} {I : Typ
         fun s => by rw [← FamilyValue.arrow B J,vf,vg]; rfl⟩
     | join =>
       refine ⟨fun s => rawJoin B (f s) (g s),?_,fun s => by rw [← FamilyValue.join B J,vf,vg]; rfl⟩
-      intro u; classical
-      by_cases hit : ∃ i, u.has (.header i)
-      · obtain ⟨i,hi⟩ := hit
-        simp only [rawJoin,sup_at B hi,either]
-        by_cases z : i = 0
-        · simp only [z,if_pos rfl]; exact .pad (.pad (hf _))
-        · simp only [if_neg z]; exact .pad (.pad (hg _))
-      · simp only [rawJoin,sup_at_missing B hit]; exact .lit _
+      intro u
+      simp only [rawJoin,rawSup,TaggedInputs.taggedJoin]
+      split
+      · exact .lit _
+      · simp only [either]; split
+        · exact .pad (.pad (hf _))
+        · exact .pad (.pad (hg _))
   | inf fs _ ih =>
     let rows i := (ih i).choose
     refine ⟨fun s => rawInf B (fun i => rows i s),fun u => .pad (.inf _ (fun i => (ih i).choose_spec.1 _)),?_⟩
@@ -66,40 +66,39 @@ private theorem lift_expression {B : PositiveAlgebra H} {J : MoveInf B} {I : Typ
   | sup fs _ ih =>
     let rows i := (ih i).choose
     refine ⟨fun s => rawSup B (fun i => rows i s),?_,?_⟩
-    · intro u; classical
-      by_cases hit : ∃ i, u.has (.header i)
-      · obtain ⟨i,hi⟩ := hit
-        simp only [sup_at B hi]; exact .pad (.pad ((ih i).choose_spec.1 _))
-      · simp only [sup_at_missing B hit]; exact .lit _
+    · intro u
+      simp only [rawSup,TaggedInputs.taggedJoin]
+      split
+      · exact .lit _
+      · exact .pad (.pad ((ih _).choose_spec.1 _))
     · intro s; rw [← FamilyValue.supremum B J]
       exact congrArg (familyAlgebra B J).supremum (funext fun i => (ih i).choose_spec.2 s)
 
-/-- Each equation may have its own finite depth. At a fixed response input its
-coefficient equation is independent of every other equation's depth. -/
+/-- Solve one equation per pair (unknown, input). The response input is
+fixed before solving, including in the residual's meet over all moves. -/
+private theorem solve_rows (B : PositiveAlgebra H) (J : MoveInf B) {I : Type}
+    (d : I → Nat) (sys : I → (I → FamilyValue B) → FamilyValue B)
+    (formed : ∀ i, PositiveAlgebra.Expression (familyAlgebra B J) I (d i) (sys i))
+    (solve : ∀ f : I × Move → (I × Move → H) → H,
+      (∀ c, CoefficientExpression B J _ (depth (d c.1)) (f c)) → ∃ s, ∀ i, s i = f i s) :
+    ∃ s, ∀ i, s i = sys i s := by
+  let h i := lift_expression (formed i)
+  obtain ⟨s,sol⟩ := solve (fun c t => (h c.1).choose t c.2) (fun c => (h c.1).choose_spec.1 c.2)
+  refine ⟨assignment B s,fun i => ?_⟩
+  have row : (fun u => s (i,u)) = (h i).choose s := funext fun u => sol (i,u)
+  exact (congrArg (ofFamily B) row).trans ((h i).choose_spec.2 s)
+
 theorem family_solvable_at_depths (B : PositiveAlgebra H) (J : MoveInf B)
     (solve : ∀ (A : Type) (depths : A → Nat) (sys : A → (A → H) → H),
       (∀ i, CoefficientExpression B J A (depths i) (sys i)) → ∃ s, ∀ i, s i = sys i s)
     {I : Type} (depths : I → Nat) (sys : I → (I → FamilyValue B) → FamilyValue B)
     (formed : ∀ i, PositiveAlgebra.Expression (familyAlgebra B J) I (depths i) (sys i)) :
-    ∃ s, ∀ i, s i = sys i s := by
-  let h i := lift_expression (formed i)
-  let expanded (c : I × Move) (s : I × Move → H) := (h c.1).choose s c.2
-  obtain ⟨s,sol⟩ := solve _ (fun c => depth (depths c.1)) expanded (fun c => (h c.1).choose_spec.1 c.2)
-  refine ⟨assignment B s,fun i => ?_⟩
-  have row : (fun u => s (i,u)) = (h i).choose s := funext fun u => sol (i,u)
-  exact (congrArg (ofFamily B) row).trans ((h i).choose_spec.2 s)
+    ∃ s, ∀ i, s i = sys i s :=
+  solve_rows B J depths sys formed (solve (I × Move) (fun c => depth (depths c.1)))
 
-/-- A single coefficient system solves all coordinates of all family equations.
-Every coefficient address is fixed independently of the assignment being solved. -/
 theorem family_solvable (B : PositiveAlgebra H) (J : MoveInf B) (solve : CoefficientSolvable B J) :
-    (familyAlgebra B J).Solvable := by
-  intro I d sys formed
-  let h i := lift_expression (formed i)
-  let expanded (c : I × Move) (s : I × Move → H) := (h c.1).choose s c.2
-  obtain ⟨s,sol⟩ := solve _ (depth d) expanded (fun c => (h c.1).choose_spec.1 c.2)
-  refine ⟨assignment B s,fun i => ?_⟩
-  have row : (fun u => s (i,u)) = (h i).choose s := funext fun u => sol (i,u)
-  exact (congrArg (ofFamily B) row).trans ((h i).choose_spec.2 s)
+    (familyAlgebra B J).Solvable :=
+  fun _ d sys formed => solve_rows B J (fun _ => d) sys formed (solve _ (depth d))
 
 /-- A nontrivial coefficient algebra with meets indexed by moves and solutions
 to coefficient equations yields a standard truth model via its algebra of response families. -/
@@ -109,3 +108,31 @@ theorem standardTruthModel_of_coefficients (B : PositiveAlgebra H) (J : MoveInf 
     (family_solvable B J solve) (FamilyValue.bounds B J) (FamilyValue.prime B J nontrivial)
 
 end CK.ResponseDomain
+
+namespace CK.Coefficients
+
+abbrev Label := Sum Nat ResponseDomain.Move
+
+def numberIndices : Indices Nat Label := ⟨Sum.inl,fun eq => Sum.inl.inj eq⟩
+def moveIndices : Indices ResponseDomain.Move Label := ⟨Sum.inr,fun eq => Sum.inr.inj eq⟩
+
+def IndexedAlgebra.moveInf (B : IndexedAlgebra K H) (E : Indices ResponseDomain.Move K) :
+    ResponseDomain.MoveInf B.base := ⟨B.inf E,B.glb E _ _⟩
+
+theorem IndexedAlgebra.expression (B : IndexedAlgebra K H) (N : Indices Nat K)
+    (E : Indices ResponseDomain.Move K)
+    (h : ResponseDomain.CoefficientExpression B.base (B.moveInf E) I d f) : B.Expression I f := by
+  induction h with
+  | lit => exact .lit _
+  | read => exact .read _
+  | bin op _ _ l r => exact .bin op l r
+  | pad _ ih => exact ih
+  | wide _ _ ih => exact .inf E _ ih
+  | inf fs _ ih =>
+    have eq : B.base.infimum = B.inf N := by
+      funext g
+      exact B.base.antisymm ((B.glb N ..).mpr (B.base.countableGlb.mp (B.base.refl _)))
+        (B.base.countableGlb.mpr ((B.glb N ..).mp (B.base.refl _)))
+    rw [eq]; exact .inf N fs ih
+
+end CK.Coefficients
